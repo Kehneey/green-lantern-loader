@@ -13,6 +13,7 @@ import { createVoice } from "./voice.js";
 import { createOath, TRACK_END } from "./oath.js";
 import { createHand, createGhost } from "./hand.js";
 import { createConstructs } from "./constructs.js";
+import { createSite } from "./site.js";
 
 /* ===================================== */
 /* DOM                                   */
@@ -31,7 +32,10 @@ const srStatus = $("srStatus");
 const beam = $("beam");
 const beamBlur = $("beamBlur");
 const flash = $("flash");
-const reveal = $("reveal");
+const heroEl = $("top");
+const heroStage = $("heroStage");
+const siteSound = $("siteSound");
+const siteRecharge = $("siteRecharge");
 const restart = $("restart");
 const introEl = $("intro");
 const introLabel = $("introLabel");
@@ -166,6 +170,7 @@ let attractionLevel = 0;
 let finishTime = 0;
 let flashFired = false;
 let revealShown = false;
+let sceneVisible = true; // false once the landing page has scrolled the lantern away
 let finaleLineDone = false;
 let welcomeSpoken = false;
 let lastPowerReport = -10;
@@ -1957,7 +1962,9 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-window.addEventListener("contextmenu", event => event.preventDefault());
+window.addEventListener("contextmenu", event => {
+  if (!site.isOpen) event.preventDefault();
+});
 document.addEventListener("gesturestart", event => event.preventDefault());
 
 // Keyboard: the arrow keys move a virtual glove, Space or Enter is the press.
@@ -2099,9 +2106,7 @@ function updateFinish(dt) {
     setStage(Stage.WELCOME);
     audio.reveal();
     startWelcome();
-    reveal.classList.add("visible");
-    reveal.setAttribute("aria-hidden", "false");
-    buildBtn.focus({ preventScroll: true });
+    site.open();
     maybeSpeakWelcome();
   }
 }
@@ -2133,10 +2138,18 @@ function startWelcome() {
   lanternIdEl.textContent = lanternId;
   chargeTimeEl.textContent = `${holdSeconds.toFixed(1)} s`;
   rollCallsign();
-  constructReadout.textContent = "Your will, made solid. Build a construct.";
+  constructReadout.textContent = "";
+}
+
+// Called once the ring has finished building the landing page.
+function onSiteBuilt() {
+  constructReadout.textContent = "Your will, made solid. Tap to build a construct.";
+  buildBtn.focus({ preventScroll: true });
 
   // Show what the ring can do: build the first construct unprompted.
-  firstConstructTimer = window.setTimeout(() => constructs.spawnCenter(constructsEl, constructArea()), 4200);
+  firstConstructTimer = window.setTimeout(() => {
+    if (window.scrollY < vh() * 0.3) constructs.spawnCenter(constructsEl, constructArea());
+  }, 900);
 }
 
 function stopWelcome() {
@@ -2170,10 +2183,9 @@ copyBtn.addEventListener("click", async () => {
 
 // The open space between the title and the buttons, where constructs go.
 function constructArea() {
-  const head = reveal.querySelector(".reveal-head").getBoundingClientRect();
-  const foot = reveal.querySelector(".reveal-foot").getBoundingClientRect();
-  const top = head.bottom + 12;
-  const bottom = foot.top - 12;
+  const box = heroStage.getBoundingClientRect();
+  const top = box.top + 8;
+  const bottom = box.bottom - 8;
   return { x: vw() / 2, y: (top + bottom) / 2, size: Math.max(120, bottom - top) };
 }
 const constructs = createConstructs({
@@ -2186,8 +2198,23 @@ const constructs = createConstructs({
   }
 });
 
-reveal.addEventListener("pointerdown", event => {
-  if (event.target.closest("button, a")) return;
+const site = createSite({
+  loaderEl,
+  reducedMotion: REDUCED_MOTION,
+  onReadout: text => {
+    constructReadout.textContent = text;
+  },
+  onPart: () => audio.ui(),
+  onBuilt: onSiteBuilt,
+  onSceneVisible: visible => {
+    sceneVisible = visible;
+    if (!visible) constructs.clear();
+    lastTime = performance.now();
+  }
+});
+
+heroEl.addEventListener("pointerdown", event => {
+  if (event.target.closest("button, a") || !heroEl.classList.contains("is-live")) return;
   window.clearTimeout(firstConstructTimer);
   const area = constructArea();
   constructs.spawn(event.clientX, event.clientY, constructsEl, area.size);
@@ -2228,8 +2255,7 @@ function resetExperience() {
   pointer.down = false;
   pointer.id = null;
 
-  reveal.classList.remove("visible");
-  reveal.setAttribute("aria-hidden", "true");
+  site.close();
   flash.classList.remove("fire");
   shockwave.visible = false;
   clearParticles();
@@ -2246,10 +2272,12 @@ function resetExperience() {
   setStage(Stage.SEEK);
 }
 
-restart.addEventListener("click", () => {
-  unlockMedia();
-  resetExperience();
-});
+[restart, siteRecharge].forEach(button =>
+  button.addEventListener("click", () => {
+    unlockMedia();
+    resetExperience();
+  })
+);
 
 /* ===================================== */
 /* SOUND TOGGLE                          */
@@ -2259,6 +2287,8 @@ function syncSoundLabel() {
   const on = audio.isUnlocked() && !audio.isMuted();
   soundLabel.textContent = on ? "Sound on" : "Sound off";
   soundToggle.setAttribute("aria-pressed", String(on));
+  siteSound.setAttribute("aria-pressed", String(on));
+  siteSound.setAttribute("aria-label", on ? "Sound on" : "Sound off");
 }
 
 function toggleSound() {
@@ -2267,6 +2297,11 @@ function toggleSound() {
   voice.setMuted(muted);
   syncSoundLabel();
 }
+
+siteSound.addEventListener("click", () => {
+  unlockMedia();
+  toggleSound();
+});
 
 soundToggle.addEventListener("click", () => {
   if (!audio.isUnlocked()) {
@@ -2396,7 +2431,7 @@ function animate(now) {
   elapsed += dt;
   stageTime += dt;
 
-  if (!ready) return;
+  if (!ready || !sceneVisible) return;
 
   updateQuality(dt);
 
@@ -2514,6 +2549,12 @@ if (new URLSearchParams(window.location.search).has("debug")) {
       return { renderScale, fps: Math.round(1 / frameAverage), lowPower: LOW_POWER };
     },
     skip: () => skipIntro(),
+    finish: () => {
+      if (!powered) skipIntro();
+      ringBody.mode = "held";
+      dock();
+      startFinish();
+    },
     dock: () => {
       if (!powered) skipIntro();
       ringBody.mode = "held";
