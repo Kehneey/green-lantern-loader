@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Wake the power ring, charge it on the lantern and take the oath." />
+    <meta name="description" content="A Green Lantern fan tribute: wake the power ring, charge it on the lantern, take the oath, and enter Sector 2814." />
     <title>Sector 2814</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,6 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syncopate:wght@400;700&family=Inter:wght@300;400;500;600&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="site.css" />
 
     <script type="importmap">
       {
@@ -81,27 +82,6 @@
 
       <div class="flash" id="flash"></div>
 
-      <section class="reveal" id="reveal" aria-hidden="true" aria-labelledby="revealTitle">
-        <div class="reveal-head">
-          <span class="reveal-kicker">Ring fully charged</span>
-          <h1 id="revealTitle">
-            <span class="title-line">Welcome,</span>
-            <span class="title-line title-accent">Green Lantern</span>
-          </h1>
-          <p class="reveal-sector">Sector 2814 &nbsp;·&nbsp; Earth's Guardian</p>
-          <p class="reveal-id"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; charged in <span id="chargeTime"></span></p>
-        </div>
-
-        <div class="reveal-foot">
-          <p class="construct-readout" id="constructReadout" aria-live="polite">Your will, made solid. Build a construct.</p>
-          <div class="reveal-actions">
-            <button id="buildBtn" type="button" class="primary">Build a construct</button>
-            <button id="copyId" type="button">Copy ID</button>
-            <button id="restart" type="button">Recharge</button>
-          </div>
-          <p class="reveal-hint">Or tap anywhere</p>
-        </div>
-      </section>
 
       <div class="constructs" id="constructs" aria-hidden="true"></div>
 
@@ -129,6 +109,90 @@
       <div class="hand ghost-hand" id="ghost" aria-hidden="true"></div>
       <div class="hand" id="hand" aria-hidden="true"></div>
     </main>
+
+    <!-- The landing page: built by the ring once it is fully charged -->
+    <div class="site" id="site" hidden>
+      <nav class="site-nav" aria-label="Site">
+        <a class="site-mark" href="#top" data-build="1">Sector <b>2814</b></a>
+        <div class="site-links" data-build="2">
+          <a href="#spectrum">The spectrum</a>
+          <button type="button" id="siteRecharge">Recharge</button>
+          <button class="sound" id="siteSound" type="button" aria-pressed="false" aria-label="Sound">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-text" aria-hidden="true">Sound</span>
+          </button>
+        </div>
+      </nav>
+
+      <header class="hero" id="top" aria-labelledby="revealTitle">
+        <div class="blueprint" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+        <div class="hero-head">
+          <h1 id="revealTitle" data-build="3">
+            <span class="title-line">Welcome,</span>
+            <span class="title-line title-accent">Green Lantern</span>
+          </h1>
+          <p class="hero-sector" data-build="4">Sector 2814 &nbsp;·&nbsp; Earth's guardian</p>
+          <p class="hero-id" data-build="5"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; charged in <span id="chargeTime"></span></p>
+        </div>
+
+        <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
+
+        <div class="hero-foot">
+          <p class="construct-readout" id="constructReadout" aria-live="polite"></p>
+          <div class="hero-actions" data-build="6">
+            <button id="buildBtn" type="button" class="primary">Build a construct</button>
+            <button id="copyId" type="button">Copy ID</button>
+          </div>
+          <a class="hero-next" href="#spectrum" data-build="7">
+            <span>The emotional spectrum</span>
+            <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 1v17M1 13l5 5 5-5" /></svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="spectrum-section" id="spectrum" aria-labelledby="spectrumTitle">
+        <div class="spectrum-intro">
+          <h2 id="spectrumTitle" data-build="1">The emotional spectrum</h2>
+          <p data-build="2">Every living thing feels. The Guardians found that each emotion burns as its own light, and that seven of them can be forged into rings. Green, will, sits at the centre: the balance between all the others.</p>
+        </div>
+
+        <div class="spectrum" id="spectrumBands" role="group" aria-label="Choose a light">
+          <button class="band" type="button" style="--c:#ff3d3d" data-build="3" aria-pressed="false">
+            <span class="band-emotion">Rage</span>
+            <span class="band-detail"><b>Red Lantern Corps</b> Rage burns hottest and fastest. Its rings run on fury, and fury does not think.</span>
+          </button>
+          <button class="band" type="button" style="--c:#ff8a1f" data-build="4" aria-pressed="false">
+            <span class="band-emotion">Avarice</span>
+            <span class="band-detail"><b>Orange Lanterns</b> Greed that never fills. The orange light takes, and keeps whatever it takes.</span>
+          </button>
+          <button class="band" type="button" style="--c:#ffd60a" data-build="5" aria-pressed="false">
+            <span class="band-emotion">Fear</span>
+            <span class="band-detail"><b>Sinestro Corps</b> Fear, put into others. For years the one light a green ring could not touch.</span>
+          </button>
+          <button class="band" type="button" style="--c:#38ff7f" data-build="6" aria-pressed="true">
+            <span class="band-emotion">Will</span>
+            <span class="band-detail"><b>Green Lantern Corps</b> The centre of the spectrum. Will holds the other lights in balance, and it is what you just swore by.</span>
+          </button>
+          <button class="band" type="button" style="--c:#3d8bff" data-build="7" aria-pressed="false">
+            <span class="band-emotion">Hope</span>
+            <span class="band-detail"><b>Blue Lantern Corps</b> The belief that all will be well. A blue ring nearby can push a green ring past its limits.</span>
+          </button>
+          <button class="band" type="button" style="--c:#6a5cff" data-build="8" aria-pressed="false">
+            <span class="band-emotion">Compassion</span>
+            <span class="band-detail"><b>Indigo Tribe</b> Feeling what another feels, and acting on it. The quietest light, and the strangest.</span>
+          </button>
+          <button class="band" type="button" style="--c:#c95cff" data-build="9" aria-pressed="false">
+            <span class="band-emotion">Love</span>
+            <span class="band-detail"><b>Star Sapphires</b> Love in all its devotion and its danger. The violet light protects what it loves, whatever the cost.</span>
+          </button>
+        </div>
+      </main>
+
+      <footer class="site-foot">
+        <p>An unofficial fan tribute. Green Lantern and related names are trademarks of DC; this site is not affiliated with or endorsed by DC.</p>
+        <button type="button" id="restart">Recharge the ring</button>
+      </footer>
+    </div>
 
     <noscript>
       <p class="noscript">This experience needs JavaScript and WebGL.</p>

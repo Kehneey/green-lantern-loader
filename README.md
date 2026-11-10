@@ -12,7 +12,9 @@ It opens on a film title card (the Enter ring fills as the models load), then **
 4. **Hold to charge.** As the charge climbs, the oath is spoken line by line and each line lands as a huge trailer title card, word by word, as it is said. Let go and the charge pauses (and slowly drains); the oath never repeats or talks over itself, and the ring will not finish until the whole oath has been said.
 5. **Finale.** The ring says "Ring fully charged." Flash, shockwave, then the ending: *Welcome, Green Lantern of Sector 2814. Earth's guardian.*
 
-The ending is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds and breaks apart. The first one builds on its own; after that, press **Build a construct** or tap anywhere.
+Then the ring builds the landing page in front of you: blueprint lines draw across the frame, each part's outline is traced in green light and the part locks in solid, one after another ("Constructing 3 / 5"). The letterbox opens and the page scrolls: below the hero is **The emotional spectrum**, seven lights with green, will, at the centre; pick one to read about its corps. **Recharge** (top right or at the bottom) takes you back to the start. The site is an unofficial fan tribute.
+
+The hero is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds and breaks apart. The first one builds on its own; after that, press **Build a construct** or tap anywhere.
 
 If you hesitate, a ghost glove demonstrates the next move. Drop the ring and it falls and bounces; you can even throw it at the edge. Knock it again later for a quick power reading.
 
@@ -35,6 +37,7 @@ If you hesitate, a ghost glove demonstrates the next move. Drop the ring and it 
 - `voice.js`: speech synthesis; picks the most natural English voice and reports each word as it is spoken
 - `oath.js`: the spoken oath, queued line by line
 - `constructs.js`: green-light constructs that assemble from parts on the welcome page
+- `site.js`, `site.css`: the landing page the ring builds after the charge (construct assembly, scroll handoff, emotional spectrum)
 - `audio.js`: plays the recordings in `assets/audio/`, with synthesised stand-ins for anything missing
 - `AUDIO_PROMPTS.md`: exact prompts and file names for generating the voice-over (and optional sound effects)
 - `hand.js`: the glove cursor and the ghost demonstration glove
