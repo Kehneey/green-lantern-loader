@@ -99,6 +99,7 @@ function selection(rings,site,audio) {
   function show(focus=true){
     site.stopOath();
     box.replaceChildren();
+    box.classList.remove("is-locked");
     tint("");
     stage.style.setProperty("--tone","#42ff91");
     art.src=rings[3].panel.querySelector("img").src;
@@ -110,7 +111,17 @@ function selection(rings,site,audio) {
       const [prompt,...options]=questions[step-1];
       title.textContent=prompt;
       box.innerHTML='<p class="eyebrow">Decision '+step+' / '+questions.length+'</p>';
-      for(const [text,i,j] of options)button(text,()=>{history.push([i,j]);step++;show()});
+      box.insertAdjacentHTML("beforeend",'<div class="quiz-progress" aria-hidden="true"><i style="width:'+((step-1)/questions.length*100)+'%"></i></div>');
+      for(const [text,i,j] of options){
+        const b=button(text,()=>{
+          if(box.classList.contains("is-locked"))return;
+          box.classList.add("is-locked");
+          b.classList.add("is-picked");b.setAttribute("aria-pressed","true");
+          box.querySelectorAll("button").forEach(o=>{if(o!==b)o.setAttribute("aria-disabled","true")});
+          const bar=box.querySelector(".quiz-progress i");if(bar)bar.style.width=(step/questions.length*100)+"%";
+          setTimeout(()=>{history.push([i,j]);step++;show()},matchMedia("(prefers-reduced-motion: reduce)").matches?200:520);
+        },"answer");
+      }
       button("Back",()=>{step--;history.pop();show()},"quiet");
     }else{
       const scores=rings.map(()=>0);

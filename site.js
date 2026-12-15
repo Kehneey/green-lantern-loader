@@ -189,7 +189,15 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
   const ringName = i => tabs[i].textContent;
   let current = 3;
   let playing = null;
-  const noteOf = button => button.parentElement.querySelector("small[role=status]");
+  const noteOf = button => button.closest(".entry").querySelector("small[role=status]");
+  // Play and Next sit together in one row.
+  panels.forEach(panel => {
+    const button = panel.querySelector(".oath-play");
+    const row = document.createElement("div");
+    row.className = "oath-row";
+    button.before(row);
+    row.append(button);
+  });
   // The user may reach the gallery while a slow connection is still loading the oath.
   function refreshTracks() {
     for (const panel of panels) {
@@ -360,7 +368,8 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
 
   function offerNext(index) {
     const next = (index + 1) % tabs.length;
-    nextButton.innerHTML = "<span>Next ring</span> <b>" + ringName(next) + "</b> <i aria-hidden=\"true\">→</i>";
+    nextButton.innerHTML = "<span>Next</span> <b>" + ringName(next) + "</b> <i aria-hidden=\"true\">→</i>";
+    nextButton.setAttribute("aria-label", "Next ring: " + ringName(next) + ", play its oath");
     nextButton.style.setProperty("--next", tabs[next].style.getPropertyValue("--light"));
     panels[index].querySelector(".oath-play").after(nextButton);
     nextButton.hidden = false;

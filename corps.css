@@ -374,13 +374,12 @@ dialog :is(button,canvas):focus-visible {outline:2px solid #fff !important;outli
   .hero .builder {justify-content:center}
   .record-card {left:50%;translate:-50% 0}
   .roster-body {grid-template-columns:1fr;gap:28px}
-  .roster-list {position:relative;display:flex;overflow-x:auto;border:0;gap:6px;scrollbar-width:none;margin:0 calc(-1 * var(--space));padding:0 var(--space)}
-  .roster-list li {flex:none}
-  .roster-list button {min-height:48px;padding:10px 14px;border:1px solid #ffffff24;font-size:24px;gap:10px}
-  .roster-list button[aria-selected=true] {padding-left:14px;border-color:var(--green)}
-  .roster-list button::before {display:none}
-  .roster-detail {min-height:0;padding-right:0}
-  .roster-glyph {position:relative;top:0;display:block;width:96px;margin-bottom:12px}
+  .roster-list button {min-height:56px;font-size:30px;padding-left:14px}
+  .roster-list button[aria-selected=true] {padding-left:22px}
+  .roster-list li > .roster-detail {min-height:0;padding:6px 0 26px 22px;border-bottom:1px solid #ffffff1f}
+  .roster-detail h3 {display:none}
+  .roster-glyph {position:absolute;top:2px;right:0;width:74px}
+  .roster-detail .eyebrow {padding-right:84px}
   .records-side {position:static}
   .records-plate {display:none}
 }
@@ -393,3 +392,62 @@ dialog :is(button,canvas):focus-visible {outline:2px solid #fff !important;outli
   #buildBtn {width:100%}
   .hero .builder {flex-direction:column;gap:0}
 }
+
+/* ================================================================= */
+/* Pass 3: phone ergonomics and rendering cost                        */
+/* ================================================================= */
+
+/* A clear "there's more below" cue once the page is built (phones). */
+.scroll-cue {display:none}
+@media (max-width:899px) {
+  .scroll-cue {position:fixed;left:50%;bottom:calc(var(--safe-b) + 18px);z-index:110;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 20px;border:1px solid #38ff7f66;border-radius:999px;background:#03110bd9;color:#e9f5ee;font:600 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 30px #000a;translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .5s ease,translate .5s ease}
+  .scroll-cue svg {width:10px;height:16px;fill:none;stroke:var(--green);stroke-width:1.6}
+  .scroll-cue span {white-space:nowrap}
+  .hero .hero-next {display:none}
+  .hero .hero-foot {padding-bottom:64px}
+  .hero.is-live .scroll-cue {opacity:1;pointer-events:auto}
+  .is-scrolled .hero .scroll-cue {opacity:0;translate:-50% 12px;pointer-events:none}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference) {
+  .hero.is-live .scroll-cue svg {animation:nudge 1.8s cubic-bezier(.65,0,.35,1) infinite}
+}
+
+/* Play and Next sit side by side at the same height. */
+.oath-row {display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.oath-row .oath-play,.oath-row .oath-next {min-height:50px;margin:0}
+.oath-row .oath-next {padding:0 18px}
+
+/* Phones: the ring's name and its oath controls sit right under the tabs;
+   the ring itself is smaller and follows. */
+@media (max-width:899px) {
+  .archive [role=tabpanel]:not([hidden]) {display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:18px}
+  .archive [role=tabpanel] .entry {display:contents}
+  .archive .entry .corps {order:1}
+  .archive .entry h3 {order:2;margin:0;font-size:min(13vw,58px)}
+  .archive .entry .oath-row {order:3;justify-content:center;width:100%}
+  .archive .entry small[role=status] {order:4;margin:0;min-height:1.2em}
+  .archive .portrait {order:5;width:min(64vw,30svh,300px);margin:0 auto}
+  .archive .entry .lore {order:6;margin:4px auto 0}
+  .archive .entry details {order:7}
+  .archive .entry .ring-controls {order:8;margin-top:4px}
+  .oath-row .oath-play,.oath-row .oath-next {flex:1 1 0;justify-content:center;max-width:220px}
+  .spectrum-section .swipe-hint {margin:2px 0 0}
+}
+
+/* Ring selection: the chosen answer lights up before the next question. */
+.quiz-progress {height:2px;margin:-4px 0 6px;background:#ffffff1a;overflow:hidden}
+.quiz-progress i {display:block;height:100%;background:var(--tone);box-shadow:0 0 10px var(--tone);transition:width .45s cubic-bezier(.65,0,.35,1)}
+#answers .answer {position:relative;padding-right:48px;transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .3s ease,transform .2s ease}
+#answers .answer::after {content:"";position:absolute;right:18px;top:50%;width:16px;height:16px;margin-top:-8px;border:1px solid #ccffe355;border-radius:50%;transition:all .2s ease}
+#answers .answer:hover::after {border-color:var(--tone)}
+#answers .answer.is-picked {background:color-mix(in srgb,var(--tone) 22%,#081612);border-color:var(--tone);color:#fff;transform:scale(1.01)}
+#answers .answer.is-picked::after {content:"✓";display:grid;place-items:center;background:var(--tone);border-color:var(--tone);color:#04100d;font-size:11px;font-weight:700}
+#answers.is-locked button:not(.is-picked) {opacity:.4;pointer-events:none}
+
+/* Rendering cost on phones: no blur in the build animation. */
+@media (hover:none) {
+  [data-build] > :not(.trace) {filter:none}
+  .trace rect {filter:none}
+  .construct-layer,.hero-stage .construct-layer {filter:none}
+}
+.roster-list button {scroll-margin-top:84px}

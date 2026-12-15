@@ -88,7 +88,10 @@ export function createAudio() {
     buffers.set(name, await ctx.decodeAudioData(bytes));
   }
 
-  const prefetched = (async () => {
+  // Audio downloads wait until prefetch() is called (after the 3D models are
+  // in), so on a slow connection the models get the bandwidth first.
+  let prefetched = null;
+  const prefetch = () => (prefetched ??= (async () => {
     let manifest = null;
 
     try {
@@ -114,10 +117,10 @@ export function createAudio() {
         }
       })
     );
-  })();
+  })());
 
   async function loadSamples() {
-    await prefetched;
+    await prefetch();
 
     await Promise.all(
       [...raw].map(async ([name, bytes]) => {
@@ -637,6 +640,7 @@ export function createAudio() {
     setBed,
     prepareOath,
     hasOath: name => ringTracks.has(name) || buffers.has(name),
+    prefetch,
     voiceClip,
     stopVoiceClip,
     clipTime,

@@ -6,7 +6,24 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="A Green Lantern fan tribute: wake the power ring, charge it on the lantern, take the oath, and enter Sector 2814." />
     <title>Sector 2814</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.167.1/build/three.module.min.js",
+          "three/addons/": "https://unpkg.com/three@0.167.1/examples/jsm/"
+        }
+      }
+    </script>
 
+    <!-- Start the heavy downloads at once instead of after script.js has run. -->
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="modulepreload" href="https://unpkg.com/three@0.167.1/build/three.module.min.js" crossorigin />
+    <link rel="modulepreload" href="https://unpkg.com/three@0.167.1/examples/jsm/loaders/GLTFLoader.js" crossorigin />
+    <link rel="modulepreload" href="https://unpkg.com/three@0.167.1/examples/jsm/postprocessing/EffectComposer.js" crossorigin />
+    <link rel="modulepreload" href="https://unpkg.com/three@0.167.1/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin />
+    <link rel="modulepreload" href="script.js" />
+    <link rel="preload" href="assets/green_lantern.glb" as="fetch" crossorigin />
+    <link rel="preload" href="assets/green-lantern-ring.glb" as="fetch" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,14 +34,6 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="corps.css" />
 
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://unpkg.com/three@0.167.1/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.167.1/examples/jsm/"
-        }
-      }
-    </script>
   </head>
   <body>
     <main class="loader" id="loader" data-stage="loading">
@@ -179,6 +188,7 @@
               </div>
             </div>
           </div>
+          <a class="scroll-cue" href="#spectrum" aria-hidden="true" tabindex="-1"><span>Scroll to explore</span><svg viewBox="0 0 12 20"><path d="M6 1v17M1 13l5 5 5-5" /></svg></a>
           <a class="hero-next" href="#spectrum" data-build="8">
             <span>Explore the nine rings</span>
             <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 1v17M1 13l5 5 5-5" /></svg>

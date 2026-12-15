@@ -65,6 +65,7 @@ export function initRoster({ audio, reduced }) {
     button.innerHTML = "<span>" + lantern.year + "</span>" + lantern.name;
     button.addEventListener("click", () => {
       select(i);
+      keepInView(i);
       audio?.ui();
     });
     button.addEventListener("keydown", event => {
@@ -73,25 +74,40 @@ export function initRoster({ audio, reduced }) {
       if (next === undefined) return;
       event.preventDefault();
       select(next);
-      items[next].focus();
+      items[next].focus({ preventScroll: true });
+      keepInView(next);
     });
     li.append(button);
     list.append(li);
     return button;
   });
 
+  // Phones: the detail opens under the chosen name, like an accordion.
+  const narrow = matchMedia("(max-width: 899px)");
+  const body = detail.parentElement;
+  let selected = 0;
+  function place() {
+    if (narrow.matches) items[selected].parentElement.append(detail);
+    else if (detail.parentElement !== body) body.append(detail);
+  }
+  narrow.addEventListener("change", place);
+
+  // When an earlier entry closes, the list shifts up: keep the chosen name on screen.
+  function keepInView(i) {
+    if (!narrow.matches) return;
+    const top = items[i].getBoundingClientRect().top;
+    if (top < 80 || top > innerHeight * 0.55) items[i].scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+
   function select(i) {
+    selected = i;
     const lantern = LANTERNS[i];
     items.forEach((button, j) => {
       button.setAttribute("aria-selected", String(i === j));
       button.tabIndex = i === j ? 0 : -1;
     });
     detail.setAttribute("aria-labelledby", items[i].id);
-    // On phones the names scroll sideways: keep the chosen one in view.
-    if (list.scrollWidth > list.clientWidth) {
-      const li = items[i].parentElement;
-      list.scrollTo({ left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
-    }
+    place();
     const at = ((lantern.year - FIRST) / (LAST - FIRST)) * 100;
     detail.innerHTML =
       '<svg class="roster-glyph" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="' + lantern.glyph + '"/></svg>' +

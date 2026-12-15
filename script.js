@@ -2509,7 +2509,14 @@ function animate(now) {
 /* START                                 */
 /* ===================================== */
 
+// The models come first; audio starts downloading once they are in (or
+// after a few seconds if they are slow), and entering also starts it.
+const audioFallback = window.setTimeout(() => audio.prefetch(), 6000);
 loadAssets()
+  .finally(() => {
+    window.clearTimeout(audioFallback);
+    audio.prefetch();
+  })
   .then(() => {
     computeLayout();
 
