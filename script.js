@@ -2109,6 +2109,7 @@ function updateFinish(dt) {
     audio.reveal();
     startWelcome();
     site.open();
+    audio.setBed(false, 5);
     maybeSpeakWelcome();
   }
 }
@@ -2266,6 +2267,7 @@ function resetExperience() {
   pointer.id = null;
 
   site.close();
+  audio.setBed(true, 1.5);
   document.dispatchEvent(new Event("corps-reset"));
   flash.classList.remove("fire");
   shockwave.visible = false;

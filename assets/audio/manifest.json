@@ -1,5 +1,13 @@
 {
   "files": {
-    "oath_track": "packed/oath_track.json"
+    "oath_track": "packed/oath_track.json",
+    "ring_avarice": "packed/ring_avarice.json",
+    "ring_compassion": "packed/ring_compassion.json",
+    "ring_death": "packed/ring_death.json",
+    "ring_fear": "packed/ring_fear.json",
+    "ring_hope": "packed/ring_hope.json",
+    "ring_life": "packed/ring_life.json",
+    "ring_love": "packed/ring_love.json",
+    "ring_rage": "packed/ring_rage.json"
   }
 }

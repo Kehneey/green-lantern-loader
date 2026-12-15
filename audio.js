@@ -26,6 +26,8 @@ export function createAudio() {
   let master = null;
   let bus = null;     // sound effects and voice
   let music = null;   // ambience, music and charge hum; ducked under the voice
+  let bed = null;     // fades the whole music bus out once the loader is over
+  let bedOn = true;
   let ready = false;
   let muted = false;
 
@@ -353,7 +355,9 @@ export function createAudio() {
     wet.connect(master);
 
     music = gain(1);
-    music.connect(master);
+    bed = gain(bedOn ? 1 : 0);
+    music.connect(bed);
+    bed.connect(master);
 
     noise = makeNoise(2);
 
@@ -394,6 +398,17 @@ export function createAudio() {
         burst({ from: 400, to: 1600, duration: 0.3, attack: 0.05, peak: 0.04 * swing, q: 1.2 });
       }
     }
+  }
+
+  // The drone, music and charge hum belong to the loader: the site fades
+  // them out (setBed(false)) and Recharge brings them back (setBed(true)).
+  function setBed(on, seconds = 2) {
+    bedOn = on;
+    if (!ready) return;
+    const t = ctx.currentTime;
+    bed.gain.cancelScheduledValues(t);
+    bed.gain.setValueAtTime(bed.gain.value, t);
+    bed.gain.linearRampToValueAtTime(on ? 1 : 0, t + seconds);
   }
 
   // Lower the music while the voice speaks.
@@ -611,6 +626,7 @@ export function createAudio() {
     unlock,
     update,
     duck,
+    setBed,
     prepareOath,
     hasOath: name => ringTracks.has(name) || buffers.has(name),
     voiceClip,
