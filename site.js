@@ -436,7 +436,7 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
     const t = event.changedTouches[0];
     const dx = t.clientX - swipe.x;
     const dy = t.clientY - swipe.y;
-    const quick = performance.now() - swipe.at < 700;
+    const quick = performance.now() - swipe.at < 1000;
     swipe = null;
     if (!quick || Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
     const step = dx < 0 ? 1 : -1;
