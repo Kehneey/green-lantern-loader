@@ -78,6 +78,15 @@ export function createAudio() {
     return null;
   }
 
+  const ringTracks = new Map();
+  async function prepareOath(name) {
+    if (buffers.has(name)) return;
+    const path = ringTracks.get(name);
+    if (!path || !ctx) throw new Error("Recording unavailable");
+    const bytes = await fetchPacked(path);
+    buffers.set(name, await ctx.decodeAudioData(bytes));
+  }
+
   const prefetched = (async () => {
     let manifest = null;
 
@@ -92,6 +101,10 @@ export function createAudio() {
 
     await Promise.all(
       names.map(async name => {
+        if (name.startsWith("ring_") && manifest) {
+          ringTracks.set(name, manifest.files[name]);
+          return;
+        }
         try {
           const bytes = manifest ? await fetchPacked(manifest.files[name]) : await fetchPlain(name);
           if (bytes) raw.set(name, bytes);
@@ -115,6 +128,7 @@ export function createAudio() {
       })
     );
 
+    window.dispatchEvent(new Event("ring-audio-ready"));
     // Swap synthesised loops for the recorded ones once they arrive.
     startRecordedLoops();
   }
@@ -597,6 +611,8 @@ export function createAudio() {
     unlock,
     update,
     duck,
+    prepareOath,
+    hasOath: name => ringTracks.has(name) || buffers.has(name),
     voiceClip,
     stopVoiceClip,
     hasTrack,

@@ -8,12 +8,12 @@
 const TRACE = 520;   // ms to trace one outline
 const STEP = 230;    // ms between parts starting
 
-export function createSite({ loaderEl, reducedMotion, onReadout, onBuilt, onSceneVisible, onPart }) {
+export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReadout, onBuilt, onSceneVisible, onPart }) {
   const root = document.documentElement;
   const site = document.getElementById("site");
   const hero = document.getElementById("top");
   const spectrumSection = document.getElementById("spectrum");
-  const bands = [...site.querySelectorAll(".band")];
+
 
   let open = false;
   let timers = [];
@@ -98,6 +98,7 @@ export function createSite({ loaderEl, reducedMotion, onReadout, onBuilt, onScen
   function openSite() {
     if (open) return;
     open = true;
+    selectRing(3);
     site.hidden = false;
     window.scrollTo(0, 0);
     root.classList.add("is-site");
@@ -117,6 +118,7 @@ export function createSite({ loaderEl, reducedMotion, onReadout, onBuilt, onScen
   function closeSite() {
     if (!open) return;
     open = false;
+    stopOath();
     timers.forEach(window.clearTimeout);
     timers = [];
     window.scrollTo(0, 0);
@@ -179,20 +181,90 @@ export function createSite({ loaderEl, reducedMotion, onReadout, onBuilt, onScen
   /* Spectrum                            */
   /* ----------------------------------- */
 
-  function selectBand(band) {
-    bands.forEach(b => b.setAttribute("aria-pressed", String(b === band)));
-    spectrumSection.style.setProperty("--hue", band.style.getPropertyValue("--c"));
+  const tabs = [...spectrumSection.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  let playing = null;
+  // The user may reach the gallery while a slow connection is still loading the oath.
+  function refreshTracks() {
+    for (const panel of panels) {
+      const button = panel.querySelector(".oath-play");
+      if (button.disabled && audio.hasOath(button.dataset.track)) {
+        button.disabled = false;
+        button.nextElementSibling.textContent = "";
+      }
+    }
+  }
+  window.addEventListener("ring-audio-ready", refreshTracks);
+
+  function stopOath() {
+    if (!playing) return;
+    const { button, note } = playing;
+    playing = null;
+    audio.stopVoiceClip();
+    button.classList.remove("playing");
+    button.firstElementChild.textContent = "Play oath";
+    note.textContent = "";
   }
 
-  bands.forEach(band => {
-    band.addEventListener("click", () => selectBand(band));
-    band.addEventListener("pointerenter", event => {
-      if (event.pointerType === "mouse") selectBand(band);
+  function selectRing(index) {
+    stopOath();
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
     });
-    band.addEventListener("focus", () => selectBand(band));
+    spectrumSection.style.setProperty("--hue", tabs[index].style.getPropertyValue("--light"));
+    const button = panels[index].querySelector(".oath-play");
+    button.disabled = !audio.hasOath(button.dataset.track);
+    button.nextElementSibling.textContent = button.disabled ? "Recording coming soon" : "";
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectRing(index));
+    tab.addEventListener("keydown", event => {
+      const n = tabs.length;
+      const next = { ArrowRight: (index + 1) % n, ArrowLeft: (index + n - 1) % n,
+        Home: 0, End: n - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      selectRing(next);
+      tabs[next].focus({ preventScroll: true });
+    });
+
+    const button = panels[index].querySelector(".oath-play");
+    const note = button.nextElementSibling;
+    button.addEventListener("click", async () => {
+      if (playing) return stopOath();
+      startAudio();
+      const current = { button, note };
+      playing = current;
+      button.classList.add("playing");
+      button.firstElementChild.textContent = "Stop oath";
+      note.textContent = "Loading recording…";
+      try {
+        await audio.prepareOath(button.dataset.track);
+        if (playing !== current) return;
+        const duration = audio.voiceClip(button.dataset.track, () => {
+          if (playing === current) stopOath();
+        });
+        if (!duration) throw new Error("Audio unavailable");
+        note.textContent = "Playing " + tab.textContent + " oath";
+      } catch {
+        if (playing !== current) return;
+        stopOath();
+        note.textContent = "Couldn’t play the oath. Try again.";
+      }
+    });
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopOath();
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) stopOath();
+  }).observe(spectrumSection);
 
   return {
+    stopOath,
     open: openSite,
     close: closeSite,
     get isOpen() {

@@ -128,63 +128,134 @@
 
         <div class="hero-head">
           <h1 id="revealTitle" data-build="3">
-            <span class="title-line">Welcome,</span>
-            <span class="title-line title-accent">Green Lantern</span>
+            <span class="title-line">Welcome to the Corps</span>
+            <span class="title-line title-accent">Green <span>Lantern</span></span>
           </h1>
           <p class="hero-sector" data-build="4">Sector 2814 &nbsp;·&nbsp; Earth's guardian</p>
           <p class="hero-id" data-build="5"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; charged in <span id="chargeTime"></span></p>
         </div>
 
-        <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
+        <div class="hero-stage" id="heroStage" aria-hidden="true"><i></i></div>
 
         <div class="hero-foot">
           <p class="construct-readout" id="constructReadout" aria-live="polite"></p>
           <div class="hero-actions" data-build="6">
-            <button id="buildBtn" type="button" class="primary">Build a construct</button>
+            <button id="buildBtn" type="button" class="primary">Build next construct</button>
             <button id="copyId" type="button">Copy ID</button>
           </div>
           <a class="hero-next" href="#spectrum" data-build="7">
-            <span>The emotional spectrum</span>
+            <span>Explore the nine rings</span>
             <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 1v17M1 13l5 5 5-5" /></svg>
           </a>
         </div>
       </header>
 
       <main class="spectrum-section" id="spectrum" aria-labelledby="spectrumTitle">
-        <div class="spectrum-intro">
-          <h2 id="spectrumTitle" data-build="1">The emotional spectrum</h2>
-          <p data-build="2">Every living thing feels. The Guardians found that each emotion burns as its own light, and that seven of them can be forged into rings. Green, will, sits at the centre: the balance between all the others.</p>
-        </div>
-
-        <div class="spectrum" id="spectrumBands" role="group" aria-label="Choose a light">
-          <button class="band" type="button" style="--c:#ff3d3d" data-build="3" aria-pressed="false">
-            <span class="band-emotion">Rage</span>
-            <span class="band-detail"><b>Red Lantern Corps</b> Rage burns hottest and fastest. Its rings run on fury, and fury does not think.</span>
-          </button>
-          <button class="band" type="button" style="--c:#ff8a1f" data-build="4" aria-pressed="false">
-            <span class="band-emotion">Avarice</span>
-            <span class="band-detail"><b>Orange Lanterns</b> Greed that never fills. The orange light takes, and keeps whatever it takes.</span>
-          </button>
-          <button class="band" type="button" style="--c:#ffd60a" data-build="5" aria-pressed="false">
-            <span class="band-emotion">Fear</span>
-            <span class="band-detail"><b>Sinestro Corps</b> Fear, put into others. For years the one light a green ring could not touch.</span>
-          </button>
-          <button class="band" type="button" style="--c:#38ff7f" data-build="6" aria-pressed="true">
-            <span class="band-emotion">Will</span>
-            <span class="band-detail"><b>Green Lantern Corps</b> The centre of the spectrum. Will holds the other lights in balance, and it is what you just swore by.</span>
-          </button>
-          <button class="band" type="button" style="--c:#3d8bff" data-build="7" aria-pressed="false">
-            <span class="band-emotion">Hope</span>
-            <span class="band-detail"><b>Blue Lantern Corps</b> The belief that all will be well. A blue ring nearby can push a green ring past its limits.</span>
-          </button>
-          <button class="band" type="button" style="--c:#6a5cff" data-build="8" aria-pressed="false">
-            <span class="band-emotion">Compassion</span>
-            <span class="band-detail"><b>Indigo Tribe</b> Feeling what another feels, and acting on it. The quietest light, and the strangest.</span>
-          </button>
-          <button class="band" type="button" style="--c:#c95cff" data-build="9" aria-pressed="false">
-            <span class="band-emotion">Love</span>
-            <span class="band-detail"><b>Star Sapphires</b> Love in all its devotion and its danger. The violet light protects what it loves, whatever the cost.</span>
-          </button>
+        <div class="archive" data-build="1">
+          <div class="archive-inner">
+            <h2 id="spectrumTitle">The emotional spectrum</h2>
+            <div class="ring-tabs" role="tablist" aria-label="Power rings">
+              <button type="button" id="tab-rage" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-rage" style="--light:#ff5252">Rage</button>
+              <button type="button" id="tab-avarice" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-avarice" style="--light:#ff922e">Avarice</button>
+              <button type="button" id="tab-fear" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-fear" style="--light:#ffd650">Fear</button>
+              <button type="button" id="tab-willpower" role="tab" aria-selected="true" tabindex="0" aria-controls="panel-willpower" style="--light:#42ff91">Willpower</button>
+              <button type="button" id="tab-hope" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-hope" style="--light:#58c6ff">Hope</button>
+              <button type="button" id="tab-compassion" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-compassion" style="--light:#9992ff">Compassion</button>
+              <button type="button" id="tab-love" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-love" style="--light:#ff78ce">Love</button>
+              <button type="button" id="tab-life" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-life" style="--light:#f5fff8">Life</button>
+              <button type="button" id="tab-death" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-death" style="--light:#a8b3c5">Death</button>
+            </div>
+            <section id="panel-rage" role="tabpanel" aria-labelledby="tab-rage" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/rage.webp" alt="Rage power ring"></div>
+              <div class="entry">
+                <p class="corps">Red Lantern Corps</p>
+                <h3>Rage</h3>
+                <p class="lore">A red ring finds someone with a wound that never healed. Once the ring takes over, its fire replaces the bearer’s blood.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_rage" aria-describedby="note-0"><span>Play oath</span></button>
+                <small role="status" id="note-0">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-avarice" role="tabpanel" aria-labelledby="tab-avarice" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/avarice.webp" alt="Avarice power ring"></div>
+              <div class="entry">
+                <p class="corps">Agent Orange</p>
+                <h3>Avarice</h3>
+                <p class="lore">Larfleeze keeps the orange light for himself. His army is made of light, shaped like the beings whose identities he stole.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_avarice" aria-describedby="note-1"><span>Play oath</span></button>
+                <small role="status" id="note-1">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-fear" role="tabpanel" aria-labelledby="tab-fear" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/fear.webp" alt="Fear power ring"></div>
+              <div class="entry">
+                <p class="corps">Sinestro Corps</p>
+                <h3>Fear</h3>
+                <p class="lore">A yellow ring seeks someone who can inspire great fear. Sinestro believes a frightened universe is an orderly one.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_fear" aria-describedby="note-2"><span>Play oath</span></button>
+                <small role="status" id="note-2">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-willpower" role="tabpanel" aria-labelledby="tab-willpower" tabindex="0">
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/willpower.webp" alt="Willpower power ring"></div>
+              <div class="entry">
+                <p class="corps">Green Lantern Corps</p>
+                <h3>Willpower</h3>
+                <p class="lore">A green ring chooses someone who can overcome fear. Picture a shield, hold it in your mind, and the ring gives it form.</p>
+                <button class="oath-play" type="button" disabled data-track="oath_track" aria-describedby="note-3"><span>Play oath</span></button>
+                <small role="status" id="note-3">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-hope" role="tabpanel" aria-labelledby="tab-hope" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/hope.webp" alt="Hope power ring"></div>
+              <div class="entry">
+                <p class="corps">Blue Lantern Corps</p>
+                <h3>Hope</h3>
+                <p class="lore">A blue ring brings strength to those who still believe. Beside a Green Lantern, it can push a power ring beyond its usual charge.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_hope" aria-describedby="note-4"><span>Play oath</span></button>
+                <small role="status" id="note-4">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-compassion" role="tabpanel" aria-labelledby="tab-compassion" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/compassion.webp" alt="Compassion power ring"></div>
+              <div class="entry">
+                <p class="corps">Indigo Tribe</p>
+                <h3>Compassion</h3>
+                <p class="lore">An indigo ring makes its bearer feel another person’s suffering. The Tribe offers that experience even to those who once showed no mercy.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_compassion" aria-describedby="note-5"><span>Play oath</span></button>
+                <small role="status" id="note-5">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-love" role="tabpanel" aria-labelledby="tab-love" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/love.webp" alt="Love power ring"></div>
+              <div class="entry">
+                <p class="corps">Star Sapphires</p>
+                <h3>Love</h3>
+                <p class="lore">The violet light follows the bonds between people. A Star Sapphire can sense a loved one in danger across the stars.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_love" aria-describedby="note-6"><span>Play oath</span></button>
+                <small role="status" id="note-6">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-life" role="tabpanel" aria-labelledby="tab-life" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/life.webp" alt="Life power ring"></div>
+              <div class="entry">
+                <p class="corps">White Lantern Corps</p>
+                <h3>Life</h3>
+                <p class="lore">The white light unites the seven colours of the spectrum. In the hands of a White Lantern, it can restore life.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_life" aria-describedby="note-7"><span>Play oath</span></button>
+                <small role="status" id="note-7">Recording coming soon</small>
+              </div>
+            </section>
+            <section id="panel-death" role="tabpanel" aria-labelledby="tab-death" tabindex="0" hidden>
+              <div class="portrait"><img loading="lazy" width="720" height="720" src="assets/rings/death.webp" alt="Death power ring"></div>
+              <div class="entry">
+                <p class="corps">Black Lantern Corps</p>
+                <h3>Death</h3>
+                <p class="lore">Black rings seek the dead. They draw on memories of the people they raise to stir powerful emotions in the living.</p>
+                <button class="oath-play" type="button" disabled data-track="ring_death" aria-describedby="note-8"><span>Play oath</span></button>
+                <small role="status" id="note-8">Recording coming soon</small>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
 
