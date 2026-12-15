@@ -13,6 +13,7 @@ import { createVoice } from "./voice.js";
 import { createOath, TRACK_END } from "./oath.js";
 import { createHand, createGhost } from "./hand.js";
 import { createConstructs } from "./constructs.js";
+import { initCorps } from "./corps.js";
 import { createSite } from "./site.js";
 
 /* ===================================== */
@@ -53,6 +54,7 @@ const chapterName = $("chapterName");
 const markerEl = $("pickupMarker");
 const cuesEl = $("cues");
 const constructsEl = $("constructs");
+heroStage.prepend(constructsEl);
 const edgeLeft = $("edgeLeft");
 const edgeRight = $("edgeRight");
 const callsignEl = $("callsign");
@@ -1969,7 +1971,7 @@ document.addEventListener("gesturestart", event => event.preventDefault());
 
 // Keyboard: the arrow keys move a virtual glove, Space or Enter is the press.
 window.addEventListener("keydown", event => {
-  if (event.target.closest?.("button, a, input")) {
+  if (event.target.closest?.("button, a, input, select, summary")) {
     if (event.code === "KeyM") toggleSound();
     return;
   }
@@ -2136,7 +2138,9 @@ function startWelcome() {
   document.body.classList.add("is-welcome");
   lanternId = `GL-2814-${Math.floor(1000 + Math.random() * 9000)}`;
   lanternIdEl.textContent = lanternId;
-  chargeTimeEl.textContent = `${holdSeconds.toFixed(1)} s`;
+  chargeTimeEl.textContent = holdSeconds ? `Charged in ${holdSeconds.toFixed(1)} s` : "Ring power";
+  projectionStart = 0;
+  powerLevel.textContent = "100%";
   rollCallsign();
   constructReadout.textContent = "";
 }
@@ -2148,7 +2152,7 @@ function onSiteBuilt() {
 
   // Show what the ring can do: build the first construct unprompted.
   firstConstructTimer = window.setTimeout(() => {
-    constructs.spawnCenter(constructsEl, constructArea());
+    project();
   }, 900);
 }
 
@@ -2183,10 +2187,8 @@ copyBtn.addEventListener("click", async () => {
 
 // The open space between the title and the buttons, where constructs go.
 function constructArea() {
-  const box = heroStage.getBoundingClientRect();
-  const top = box.top + 8;
-  const bottom = box.bottom - 8;
-  return { x: box.left + box.width / 2, y: (top + bottom) / 2 + window.scrollY, size: Math.min(box.width, bottom - top) };
+  const { clientWidth: w, clientHeight: h } = constructsEl;
+  return { x: w / 2, y: h / 2, size: Math.min(w, h) };
 }
 const constructs = createConstructs({
   container: constructsEl,
@@ -2195,6 +2197,7 @@ const constructs = createConstructs({
   lowPower: LOW_POWER,
   onStatus: text => {
     constructReadout.textContent = text;
+    heroStage.classList.toggle("emitting", !text.startsWith("Construct complete"));
   }
 });
 
@@ -2220,19 +2223,19 @@ const site = createSite({
   }
 });
 
-heroEl.addEventListener("pointerdown", event => {
-  if (event.target.closest("button, a") || !heroEl.classList.contains("is-live")) return;
+let projectionStart = 0;
+const powerLevel = $("powerLevel");
+function project(index, strokes) {
   window.clearTimeout(firstConstructTimer);
-  const area = constructArea();
-  constructs.spawnCenter(constructsEl, area);
+  constructs.spawnCenter(constructsEl, constructArea(), index, strokes);
+  // The projection uses a short, simulated reserve, separate from the oath.
+  projectionStart = performance.now();
   haptic(12);
-});
-
-buildBtn.addEventListener("click", () => {
-  window.clearTimeout(firstConstructTimer);
-  constructs.spawnCenter(constructsEl, constructArea());
-  haptic(12);
-});
+}
+new ResizeObserver(() => {
+  if (site.isOpen) constructs.resize(constructArea());
+}).observe(constructsEl);
+initCorps({ constructs, project, audio, site, reduced: REDUCED_MOTION, low: LOW_POWER });
 
 /* ===================================== */
 /* RESET                                 */
@@ -2263,6 +2266,7 @@ function resetExperience() {
   pointer.id = null;
 
   site.close();
+  document.dispatchEvent(new Event("corps-reset"));
   flash.classList.remove("fire");
   shockwave.visible = false;
   clearParticles();
@@ -2463,6 +2467,11 @@ function animate(now) {
   updatePrompt();
   updateShake(dt);
   constructs.update(dt);
+  if (stage === Stage.WELCOME && projectionStart) {
+    const fraction = Math.min(1, (performance.now()-projectionStart)/4100);
+    powerLevel.textContent = Math.round(100-12*Math.sin(Math.PI*fraction))+"%";
+    if (fraction===1) projectionStart=0;
+  }
 
   audio.update({
     attraction: attractionLevel,

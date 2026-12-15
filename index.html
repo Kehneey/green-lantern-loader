@@ -15,6 +15,7 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="corps.css" />
 
     <script type="importmap">
       {
@@ -115,7 +116,14 @@
       <nav class="site-nav" aria-label="Site">
         <a class="site-mark" href="#top" data-build="1">Sector <b>2814</b></a>
         <div class="site-links" data-build="2">
-          <a href="#spectrum">The spectrum</a>
+          <button type="button" id="menuToggle" aria-expanded="false" aria-controls="chapters">Menu</button>
+          <div id="chapters">
+            <a href="#top">Constructs</a>
+            <a href="#spectrum">The spectrum</a>
+            <a href="#choose">Find your ring</a>
+            <a href="#worlds">Worlds</a>
+            <a href="#archives">Archives</a>
+          </div>
           <button type="button" id="siteRecharge">Recharge</button>
           <button class="sound" id="siteSound" type="button" aria-pressed="false" aria-label="Sound">
             <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-text" aria-hidden="true">Sound</span>
@@ -124,6 +132,7 @@
       </nav>
 
       <header class="hero" id="top" aria-labelledby="revealTitle">
+        <canvas id="stars" aria-hidden="true"></canvas>
         <div class="blueprint" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <div class="hero-head">
@@ -132,16 +141,32 @@
             <span class="title-line title-accent">Green <span>Lantern</span></span>
           </h1>
           <p class="hero-sector" data-build="4">Sector 2814 &nbsp;·&nbsp; Earth's guardian</p>
-          <p class="hero-id" data-build="5"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; charged in <span id="chargeTime"></span></p>
+          <p class="hero-id" data-build="5"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; <span id="chargeTime"></span> <span id="powerLevel">100%</span></p>
         </div>
 
-        <div class="hero-stage" id="heroStage" aria-hidden="true"><i></i></div>
+        <div class="hero-stage" id="heroStage">
+          <i aria-hidden="true"></i>
+          <div class="projector" aria-hidden="true"><span></span><img src="assets/rings/willpower.webp" alt=""></div>
+          <div class="stage-tools" aria-label="Construct controls" role="group">
+            <button type="button" data-view="left" aria-label="Rotate left">↶</button>
+            <button type="button" data-view="right" aria-label="Rotate right">↷</button>
+            <button type="button" data-view="out" aria-label="Zoom out">−</button>
+            <button type="button" data-view="in" aria-label="Zoom in">+</button>
+            <button type="button" data-view="reset">Reset</button>
+          </div>
+        </div>
 
         <div class="hero-foot">
           <p class="construct-readout" id="constructReadout" aria-live="polite"></p>
-          <div class="hero-actions" data-build="6">
-            <button id="buildBtn" type="button" class="primary">Build next construct</button>
+          <div class="builder" data-build="6">
+            <div class="pick"><select id="patterns" aria-label="Choose a construct"></select>
+              <button type="button" id="draw">Draw your own</button>
+            </div>
+            <div class="hero-actions">
+            <button id="buildBtn" type="button" class="primary">Next construct</button>
             <button id="copyId" type="button">Copy ID</button>
+            <button type="button" id="card">Save ID</button>
+            </div>
           </div>
           <a class="hero-next" href="#spectrum" data-build="7">
             <span>Explore the nine rings</span>
@@ -150,9 +175,10 @@
         </div>
       </header>
 
-      <main class="spectrum-section" id="spectrum" aria-labelledby="spectrumTitle">
+      <section class="spectrum-section" id="spectrum" aria-labelledby="spectrumTitle">
         <div class="archive" data-build="1">
           <div class="archive-inner">
+            <p class="eyebrow">02 &nbsp; / &nbsp; Power rings</p>
             <h2 id="spectrumTitle">The emotional spectrum</h2>
             <div class="ring-tabs" role="tablist" aria-label="Power rings">
               <button type="button" id="tab-rage" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-rage" style="--light:#ff5252">Rage</button>
@@ -257,8 +283,36 @@
             </section>
           </div>
         </div>
-      </main>
+      </section>
 
+      <section class="corps-chapter choice" id="choose" aria-labelledby="questionTitle">
+        <div class="choice-art"><img src="assets/rings/willpower.webp" loading="lazy" alt="" id="chosenRing"></div>
+        <div class="choice-copy">
+          <p class="eyebrow">03 &nbsp; / &nbsp; Ring selection</p>
+          <h2 id="questionTitle" tabindex="-1">Which ring will choose you?</h2>
+          <div id="answers"></div>
+        </div>
+      </section>
+      <section class="corps-chapter worlds" id="worlds" aria-labelledby="mapTitle">
+        <div><p class="eyebrow">04 &nbsp; / &nbsp; Star chart</p><h2 id="mapTitle">Beyond Earth</h2></div>
+        <div class="atlas">
+          <div class="sky">
+            <canvas id="orbit" aria-label="Interactive star chart. Drag to rotate or select a world below."></canvas>
+            <div id="markers"></div>
+            <div class="map-tools"><button id="wide" aria-label="Show all worlds">Overview</button><button id="near" aria-label="Zoom in on world">+</button><button id="far" aria-label="Zoom out from world">−</button></div>
+          </div>
+          <div class="planet-copy"><div id="planetInfo" aria-live="polite"></div><div id="destinations"></div></div>
+        </div>
+      </section>
+      <section class="corps-chapter records" id="archives" aria-labelledby="archiveTitle">
+        <div><p class="eyebrow">05 &nbsp; / &nbsp; Corps records</p><h2 id="archiveTitle">The archives</h2></div>
+        <div id="records"></div>
+      </section>
+      <dialog id="sketch"><form method="dialog"><button aria-label="Close drawing pad">Close</button></form>
+        <h2>Draw a construct</h2><p>Sketch a shape, then project it in green light.</p>
+        <canvas id="pad" width="640" height="640" aria-label="Drawing pad"></canvas>
+        <div class="pad-tools"><button id="erase">Clear</button><button id="project" disabled>Project drawing</button></div>
+      </dialog>
       <footer class="site-foot">
         <p>An unofficial fan tribute. Green Lantern and related names are trademarks of DC; this site is not affiliated with or endorsed by DC.</p>
         <button type="button" id="restart">Recharge the ring</button>
