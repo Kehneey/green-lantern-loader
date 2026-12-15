@@ -929,7 +929,7 @@ function resizeRenderer() {
 
   particleMaterial.uniforms.uScale.value = pointScale();
   computeLayout();
-  constructs.resize();
+  constructs.resize(stage === Stage.WELCOME ? constructArea() : null);
 
   ringBody.x = clamp(ringBody.x, 0, w);
   if (ringBody.mode === "rest") ringBody.y = layout.floorY;
@@ -2143,12 +2143,12 @@ function startWelcome() {
 
 // Called once the ring has finished building the landing page.
 function onSiteBuilt() {
-  constructReadout.textContent = "Your will, made solid. Tap to build a construct.";
-  buildBtn.focus({ preventScroll: true });
+  constructReadout.textContent = "Ring charged · Ready to project";
+  if (window.scrollY < 40) buildBtn.focus({ preventScroll: true });
 
   // Show what the ring can do: build the first construct unprompted.
   firstConstructTimer = window.setTimeout(() => {
-    if (window.scrollY < vh() * 0.3) constructs.spawnCenter(constructsEl, constructArea());
+    constructs.spawnCenter(constructsEl, constructArea());
   }, 900);
 }
 
@@ -2179,14 +2179,14 @@ copyBtn.addEventListener("click", async () => {
 });
 
 // The ending is a construct stage: tap anywhere (or the button) and the ring
-// builds a random construct, blueprint first, then part by part.
+// builds the next construct, blueprint first, then part by part.
 
 // The open space between the title and the buttons, where constructs go.
 function constructArea() {
   const box = heroStage.getBoundingClientRect();
   const top = box.top + 8;
   const bottom = box.bottom - 8;
-  return { x: vw() / 2, y: (top + bottom) / 2, size: Math.max(120, bottom - top) };
+  return { x: box.left + box.width / 2, y: (top + bottom) / 2 + window.scrollY, size: Math.min(box.width, bottom - top) };
 }
 const constructs = createConstructs({
   container: constructsEl,
@@ -2199,6 +2199,14 @@ const constructs = createConstructs({
 });
 
 const site = createSite({
+  audio,
+  startAudio() {
+    unlockMedia();
+    if (audio.isMuted()) toggleSound();
+    welcomeSpoken = true;
+    voice.stop();
+    audio.trackReset();
+  },
   loaderEl,
   reducedMotion: REDUCED_MOTION,
   onReadout: text => {
@@ -2208,7 +2216,6 @@ const site = createSite({
   onBuilt: onSiteBuilt,
   onSceneVisible: visible => {
     sceneVisible = visible;
-    if (!visible) constructs.clear();
     lastTime = performance.now();
   }
 });
@@ -2217,7 +2224,7 @@ heroEl.addEventListener("pointerdown", event => {
   if (event.target.closest("button, a") || !heroEl.classList.contains("is-live")) return;
   window.clearTimeout(firstConstructTimer);
   const area = constructArea();
-  constructs.spawn(event.clientX, event.clientY, constructsEl, area.size);
+  constructs.spawnCenter(constructsEl, area);
   haptic(12);
 });
 
@@ -2293,6 +2300,7 @@ function syncSoundLabel() {
 
 function toggleSound() {
   const muted = !audio.isMuted();
+  if (muted) site.stopOath();
   audio.setMuted(muted);
   voice.setMuted(muted);
   syncSoundLabel();

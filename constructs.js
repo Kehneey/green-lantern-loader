@@ -18,7 +18,63 @@ const ball = (r, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
 // Each part: geometry, position, optional rotation and scale.
 const p = (geo, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => ({ geo, pos, rot, scale });
 
+const hoop = (r, thickness, arc = Math.PI * 2) => new THREE.TorusGeometry(r, thickness, 10, 64, arc);
+const capsule = (r, h) => new THREE.CapsuleGeometry(r, h, 6, 18);
+
+function feather(length) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.quadraticCurveTo(length * .42, .03, length, .45);
+  s.quadraticCurveTo(length * .77, -.06, 0, -.16);
+  s.closePath();
+  return new THREE.ExtrudeGeometry(s, { depth: .05, bevelSize: .018, bevelThickness: .025, bevelSegments: 3 });
+}
+
 const BLUEPRINTS = [
+  {
+    name: "Lantern shield",
+    parts: () => [
+      p(new THREE.SphereGeometry(1.19, 48, 28), [0,0,0], [0,0,0], [1,1,.16]),
+      p(hoop(1.19,.065), [0,0,0]),
+      p(hoop(1.06,.018), [0,0,.1]),
+      ...Array.from({length: 6}, (_, i) => p(hoop(1.3,.028,.87), [0,0,-.06], [0,0,i*Math.PI/3])),
+      p(hoop(.47,.122), [0,0,.27]),
+      ...[-1,1].map(k => p(box(1.19,.205,.15), [0,k*.6,.24]))
+    ]
+  },
+  {
+    name: "Power gauntlet",
+    parts: () => [
+      p(cyl(.46,.58,.68,32),[0,-.88,0]),
+      ...[-1.2,-.98,-.6].map(y => p(hoop(.52,.05),[0,y,0],[Math.PI/2,0,0])),
+      p(ball(.66,3),[0,.03,0],[0,0,0],[1.05,1,.68]),
+      ...[-.51,-.17,.17,.51].map(x => p(capsule(.18,.45),[x,.59-Math.abs(x)*.24,.16],[.32,0,-x*.16])),
+      ...[-.51,-.17,.17,.51].map(x => p(capsule(.165,.21),[x,.45-Math.abs(x)*.24,.44],[-.3,0,0])),
+      p(capsule(.21,.55),[-.34,.03,.53],[0,0,-1.08])
+    ]
+  },
+  {
+    name: "Emerald wings",
+    parts: () => [
+      p(hoop(.28,.075),[0,0,.18]),
+      ...[-1,1].map(k=>p(box(.76,.12,.14),[0,k*.35,.18])),
+      ...Array.from({length:10}, (_,i) => {
+        const k = i%2 ? 1 : -1, j = Math.floor(i/2);
+        return p(feather(1.27-j*.11), [k*.28,.24-.135*j,-.04*j], [0,k<0?Math.PI:0,k*(.22-.17*j)]);
+      })
+    ]
+  },
+  {
+    name: "Orbital beacon",
+    parts: () => [
+      p(ball(.57,3),[0,0,0]),
+      ...[0,1,2,3].map(i=>p(hoop(.62,.018),[0,0,0],[0,i*Math.PI/4,0])),
+      ...[0,1,2].flatMap(i=>[
+        p(hoop(.91+i*.17,.027),[0,0,0],[1.08,0,i*1.04]),
+        p(ball(.095,2),new THREE.Vector3(.91+i*.17,0,0).applyEuler(new THREE.Euler(1.08,0,i*1.04)).toArray())
+      ])
+    ]
+  },
   {
     name: "Sledgehammer",
     parts: () => [
@@ -27,15 +83,6 @@ const BLUEPRINTS = [
       p(box(1.25, 0.55, 0.55), [0, 0.95, 0]),
       p(box(0.12, 0.66, 0.66), [-0.68, 0.95, 0]),
       p(box(0.12, 0.66, 0.66), [0.68, 0.95, 0])
-    ]
-  },
-  {
-    name: "Boxing glove",
-    parts: () => [
-      p(cyl(0.42, 0.5, 0.75), [0, -0.85, 0]),
-      p(new THREE.TorusGeometry(0.47, 0.06, 6, 14), [0, -0.45, 0], [Math.PI / 2, 0, 0]),
-      p(ball(0.75), [0, 0.3, 0], [0, 0, 0], [1, 0.9, 0.82]),
-      p(new THREE.CapsuleGeometry(0.2, 0.45, 3, 8), [-0.62, 0.05, 0.3], [0, 0, 0.6])
     ]
   },
   {
@@ -55,15 +102,6 @@ const BLUEPRINTS = [
       }
       return bricks;
     }
-  },
-  {
-    name: "Lantern shield",
-    parts: () => [
-      p(cyl(1.05, 1.05, 0.08, 16), [0, 0, -0.08], [Math.PI / 2, 0, 0]),
-      p(new THREE.TorusGeometry(0.55, 0.09, 6, 20), [0, 0, 0.02]),
-      p(box(1.55, 0.22, 0.14), [0, 0.82, 0.02]),
-      p(box(1.55, 0.22, 0.14), [0, -0.82, 0.02])
-    ]
   },
   {
     name: "Rubber duck, 40 ft",
@@ -139,12 +177,11 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   camera.position.set(0, 0, 1000);
 
   const live = [];
-  let lastBlueprint = null;
+  let nextBlueprint = 0;
+  const clock = { value: 0 };
   let needsClear = false;
 
-  function resize() {
-    // Constructs are short-lived and placed in pixels; drop them on resize.
-    if (live.length) clear();
+  function resize(area = null) {
 
     if (!renderer) return;
 
@@ -156,16 +193,46 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
     camera.top = h / 2;
     camera.bottom = -h / 2;
     camera.updateProjectionMatrix();
+    if (!area) return;
+    const unit = Math.min(210, w / 3.9, h / 3.9, area.size / 3.65);
+    for (const c of live) {
+      for (const obj of [c.root, c.frame.group]) {
+        obj.position.set(area.x - w / 2, h / 2 - area.y, obj.position.z);
+        obj.scale.setScalar(unit);
+      }
+      c.label.style.left = area.x + "px";
+      c.label.style.top = (area.y + unit * 1.7) + "px";
+    }
   }
 
   function makePart(spec, index, count) {
-    const faceMaterial = new THREE.MeshBasicMaterial({
-      color: GREEN,
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide
+    // View-dependent rim, moving energy front and a translucent emerald interior.
+    const faceMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { time: clock, power: { value: 0 } },
+      vertexShader: `
+        varying vec3 vN;
+        varying vec3 vP;
+        void main(){
+          vN = normalMatrix * normal;
+          vP = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        }`,
+      fragmentShader: `
+        varying vec3 vN;
+        varying vec3 vP;
+        uniform float power;
+        uniform float time;
+        void main(){
+          vec3 n = normalize(vN);
+          float rim = pow(1.0-abs(n.z),2.2);
+          float sun = max(0.,dot(n,normalize(vec3(-.4,.8,.45))));
+          float wave = pow(.5+.5*cos(6.*vP.y+2.*vP.x-time*3.),14.);
+          float lines = .5+.5*sin(96.*vP.y-time*5.);
+          vec3 glass = vec3(.008,.78,.23)*(.48+.52*sun+.16*lines);
+          vec3 color = glass + vec3(.42,1.,.59)*rim + vec3(.09,.36,.17)*wave;
+          gl_FragColor = vec4(color,min(1.,power*(2.2+rim*2.+wave*.6)));
+        }`
     });
 
     const edgeMaterial = new THREE.LineBasicMaterial({
@@ -273,33 +340,31 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   function spawn(x, y, labelLayer, maxSize = Infinity) {
     if (!ensureRenderer()) return;
 
-    // Keep at most two on screen: the oldest breaks up early.
+    // One projection at a time. Bound GPU work even on rapid taps.
+    while (live.length > 1) dispose(live.shift());
     const building = live.filter(c => c.phase !== "dissolve");
-    if (building.length >= 2) {
+    if (building.length) {
       building[0].phase = "dissolve";
       building[0].t = 0;
     }
 
-    let blueprint;
-    do {
-      blueprint = BLUEPRINTS[Math.floor(Math.random() * BLUEPRINTS.length)];
-    } while (blueprint === lastBlueprint);
-    lastBlueprint = blueprint;
+    const blueprint = BLUEPRINTS[nextBlueprint];
+    nextBlueprint = (nextBlueprint + 1) % BLUEPRINTS.length;
 
     const specs = blueprint.parts();
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const unit = Math.max(30, Math.min(120, Math.min(w, h) * 0.12, maxSize / 3.6));
+    const unit = Math.min(210, w / 3.9, h / 3.9, maxSize / 3.65);
 
-    const cx = Math.min(Math.max(x, unit * 1.9), w - unit * 1.9);
-    const cy = Math.min(Math.max(y, unit * 1.8), h - unit * 1.8);
+    const cx = x;
+    const cy = y;
     const px = cx - w / 2;
     const py = h / 2 - cy;
 
     const root = new THREE.Group();
     root.position.set(px, py, 0);
     root.scale.setScalar(unit);
-    root.rotation.set(0.25, -0.5 + Math.random() * 0.3, 0);
+    root.rotation.set(.15, -.32, 0);
 
     const frame = makeFrame();
     frame.group.position.set(px, py, -200);
@@ -331,9 +396,9 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
     scene.add(root);
 
     // Timeline: draw the frame, trace each part's outline, then assemble.
-    const traceGap = Math.min(0.22, 1.4 / specs.length);
+    const traceGap = Math.min(.15, .82 / specs.length);
     const traceEnd = 0.6 + traceGap * specs.length + 0.3;
-    const stagger = Math.min(0.32, 2.4 / specs.length);
+    const stagger = Math.min(.18, 1.5 / specs.length);
     const assembleEnd = traceEnd + stagger * specs.length + 0.5;
 
     live.push({
@@ -351,8 +416,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       stagger,
       assembleEnd,
       locked: 0,
-      hold: 2.6,
-      spin: (Math.random() < 0.5 ? -1 : 1) * 0.3
+      age: 0
     });
 
     onStatus(`Blueprint · ${blueprint.name}`);
@@ -373,6 +437,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   function update(dt) {
     if (!renderer) return;
 
+    if (!reducedMotion) clock.value += dt;
     if (!live.length) {
       if (needsClear) {
         renderer.render(scene, camera);
@@ -385,7 +450,11 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       const c = live[i];
       c.t += dt;
 
-      if (!reducedMotion) c.root.rotation.y += c.spin * dt;
+      if (!reducedMotion) {
+        c.age += dt;
+        c.root.rotation.y = .48 * Math.sin(c.age * .86 - .75);
+        c.root.rotation.x = .15 * Math.cos(c.age * .63);
+      }
 
       if (c.phase === "build") {
         // 1. The drawing frame appears.
@@ -410,7 +479,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
           part.holder.position.lerpVectors(part.from, part.home, Math.min(e, 1.08));
           part.holder.scale.setScalar(0.2 + 0.8 * Math.min(e, 1.05));
           part.edgeMaterial.opacity = Math.min(1, k * 2.2);
-          part.faceMaterial.opacity = 0.14 * k;
+          part.faceMaterial.uniforms.power.value = 0.14 * k;
 
           if (k >= 1 && !part.locked) {
             part.locked = true;
@@ -423,7 +492,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
 
           if (part.lockFlash > 0) {
             part.lockFlash -= dt;
-            part.faceMaterial.opacity = 0.14 + Math.max(0, part.lockFlash) * 1.6;
+            part.faceMaterial.uniforms.power.value = 0.14 + Math.max(0, part.lockFlash) * 1.6;
           }
         }
 
@@ -437,24 +506,20 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
           onStatus(`Construct complete · ${c.name}`);
         }
       } else if (c.phase === "hold") {
-        const k = Math.min(c.t / 0.8, 1);
+        const k = reducedMotion ? 1 : Math.min(c.t / 0.8, 1);
         c.pulse.material.opacity = (1 - k) * 0.9;
         c.pulse.scale.setScalar(1 + k * 0.8);
-        c.pulse.lookAt(camera.position);
+        c.pulse.quaternion.copy(c.root.quaternion).invert();
 
         c.frame.gridMaterial.opacity = (1 - k) * 0.07;
         c.frame.cornerMaterial.opacity = 0.7 * (1 - k * 0.6);
 
-        const glow = 0.22 + 0.06 * Math.sin(c.t * 6);
+        const glow = .26 + (reducedMotion ? 0 : .035 * Math.sin(c.t * 3));
         for (const part of c.parts) {
-          part.faceMaterial.opacity = glow + (1 - k) * 0.35;
-          part.edgeMaterial.opacity = 1;
+          part.faceMaterial.uniforms.power.value = glow + (1 - k) * 0.35;
+          part.edgeMaterial.opacity = .78;
         }
 
-        if (c.t >= c.hold) {
-          c.phase = "dissolve";
-          c.t = 0;
-        }
       } else {
         // 5. Break apart: the last part built goes first.
         c.label.classList.remove("is-on");
@@ -466,10 +531,10 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
           if (k < 1) alive = true;
 
           const e = easeIn(k);
-          part.holder.position.lerpVectors(part.home, part.from, e * 0.5);
-          part.holder.scale.setScalar(Math.max(0.01, 1 - e * 0.6));
+          if (part.locked && !reducedMotion) part.holder.position.lerpVectors(part.home, part.from, e * 0.5);
+          part.holder.scale.setScalar(Math.min(part.holder.scale.x, Math.max(0.01, 1 - e * 0.6)));
           part.edgeMaterial.opacity = Math.min(part.edgeMaterial.opacity, 1 - k);
-          part.faceMaterial.opacity = (1 - k) * 0.2;
+          part.faceMaterial.uniforms.power.value = Math.min(part.faceMaterial.uniforms.power.value, (1 - k) * .24);
         }
 
         c.ghosts.forEach(ghost => (ghost.material.opacity = 0));
@@ -489,6 +554,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   }
 
   function clear() {
+    nextBlueprint = 0;
     while (live.length) dispose(live.pop());
     needsClear = true;
   }

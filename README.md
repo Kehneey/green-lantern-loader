@@ -12,9 +12,9 @@ It opens on a film title card (the Enter ring fills as the models load), then **
 4. **Hold to charge.** As the charge climbs, the oath is spoken line by line and each line lands as a huge trailer title card, word by word, as it is said. Let go and the charge pauses (and slowly drains); the oath never repeats or talks over itself, and the ring will not finish until the whole oath has been said.
 5. **Finale.** The ring says "Ring fully charged." Flash, shockwave, then the ending: *Welcome, Green Lantern of Sector 2814. Earth's guardian.*
 
-Then the ring builds the landing page in front of you: blueprint lines draw across the frame, each part's outline is traced in green light and the part locks in solid, one after another ("Constructing 3 / 5"). The letterbox opens and the page scrolls: below the hero is **The emotional spectrum**, seven lights with green, will, at the centre; pick one to read about its corps. **Recharge** (top right or at the bottom) takes you back to the start. The site is an unofficial fan tribute.
+Then the ring builds the landing page in front of you: blueprint lines draw across the frame, each part's outline is traced in green light and the part locks in solid, one after another ("Constructing 3 / 5"). The letterbox opens and the page scrolls: below the hero is **The emotional spectrum**, seven colours plus Life and Death. Select a ring to see its portrait and play its oath when available. **Recharge** (top right or at the bottom) takes you back to the start. The site is an unofficial fan tribute.
 
-The hero is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds and breaks apart. The first one builds on its own; after that, press **Build a construct** or tap anywhere.
+The hero is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds until you replace it. The first one builds on its own; after that, press **Build next construct** or tap anywhere.
 
 If you hesitate, a ghost glove demonstrates the next move. Drop the ring and it falls and bounces; you can even throw it at the edge. Knock it again later for a quick power reading.
 
@@ -80,3 +80,15 @@ Open the page with `?debug` to get `window.__lantern` in the console (stage, cha
 ## GitHub Pages
 
 The project is static and can be published with GitHub Pages from the repository root.
+
+## Ring gallery
+
+Each tab uses a transparent Blender render in `assets/rings/`. The original interactive loader still uses the two GLB models. Select a ring with a click, tap, Left/Right, Home or End. Stop playback with the same button, by switching tabs, muting sound or recharging.
+
+Willpower replays the existing `oath_track.mp3`. To enable more oaths, put recordings in `assets/audio/` using these names:
+
+- `ring_rage.mp3`, `ring_avarice.mp3`, `ring_fear.mp3`
+- `ring_hope.mp3`, `ring_compassion.mp3`, `ring_love.mp3`
+- `ring_life.mp3`, `ring_death.mp3`
+
+Run `python tools/pack_audio.py` before local testing. The Pages workflow runs it on deployment. The gallery loads these extra recordings on demand. Tabs without a recording show “Recording coming soon”.
