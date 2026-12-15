@@ -393,3 +393,40 @@ dialog :is(button,canvas):focus-visible {outline:2px solid #fff !important;outli
   #buildBtn {width:100%}
   .hero .builder {flex-direction:column;gap:0}
 }
+
+/* Studio, battery inspection, decision scores and planetary surveys */
+.ring-controls [data-battery] {flex-basis:100%;max-width:310px;color:var(--hue);border-color:color-mix(in srgb,var(--hue) 42%,transparent)}
+.ring-controls [data-battery][aria-pressed=true] {color:#f6fffc;background:color-mix(in srgb,var(--hue) 19%,#061013)}
+#answers .decision-reason {margin:0;color:#ebf7f1}
+.decision-scores {padding:10px 0;border-block:1px solid #ffffff24;margin-bottom:8px}
+.decision-scores summary {cursor:pointer;color:var(--tone);font:600 14px/2 Inter,sans-serif}
+#answers .decision-scores p {font-size:13px;margin:8px 0 12px}
+.decision-scores div {display:grid;align-items:center;grid-template-columns:100px 1fr 25px;gap:12px;padding:5px 0;font-size:13px;text-align:left}
+.decision-scores i {height:5px;background:linear-gradient(90deg,var(--light) var(--fill),#ffffff1c var(--fill));border-radius:2px}
+.decision-scores strong {font-variant-numeric:tabular-nums;text-align:right}
+.sky #markers[hidden],.map-tools button[hidden] {display:none}
+.sky.survey canvas {cursor:grab}
+.sky.survey canvas:active {cursor:grabbing}
+.world-link.survey-button {--to:var(--tone);margin-right:8px;color:var(--tone)}
+#planetInfo article {border-left:2px solid var(--tone);padding-left:18px;margin:24px 0 16px}
+#planetInfo article h4 {font:400 30px/1.1 var(--drama);letter-spacing:.035em;color:var(--tone);margin:0}
+#planetInfo article p {font-size:15px;margin:8px 0}
+.atlas>* {min-width:0}
+@media(max-width:899px){
+  .sky {scroll-margin-top:72px}
+  #planetInfo .world-link {min-height:46px;font-size:11px;letter-spacing:.08em}
+}
+
+/* Reserve space for the controls even in a short landscape viewport. */
+.hero-stage .projector {bottom:max(13%,54px)}
+@container (max-width:460px) {
+  .hero .stage-tools {display:grid;grid-template-columns:minmax(0,1fr) repeat(4,40px) 54px;gap:4px}
+  .hero .stage-tools select {max-width:100%;width:100%;min-width:0;padding-inline:4px}
+  .hero .stage-tools button {padding-inline:3px;min-width:0}
+}
+@container (max-width:338px) {
+  .hero .stage-tools {grid-template-columns:repeat(4,42px) 60px}
+  .hero .stage-tools select {grid-column:1/-1;width:100%;max-width:none}
+  .hero-stage .projector {bottom:96px}
+  .hero-stage .constructs,.hero-stage i {bottom:134px}
+}

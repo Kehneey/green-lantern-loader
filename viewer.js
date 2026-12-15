@@ -1,3 +1,4 @@
+import {batteryFor,designs} from "./battery.js";
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
@@ -19,7 +20,7 @@ export function makeViewer({audio, reduced, low}, rings) {
   const host = document.getElementById("spectrum");
   const dock = document.createElement("div");
   dock.className = "ring-controls";
-  dock.innerHTML = '<button data-dir="-1" aria-label="Turn ring left">↶</button><button data-charge>Charge ring</button><button data-dir="1" aria-label="Turn ring right">↷</button><button data-reset>Reset</button><output>0%</output>';
+  dock.innerHTML = '<button data-dir="-1" aria-label="Turn ring left">↶</button><button data-charge>Charge ring</button><button data-dir="1" aria-label="Turn ring right">↷</button><button data-reset>Reset</button><output>0%</output><button data-battery aria-pressed="false">View battery</button>';
   const level = dock.querySelector("output"), charge = dock.querySelector("[data-charge]");
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32,1,.05,300);
   camera.position.z = 56;
@@ -36,7 +37,21 @@ export function makeViewer({audio, reduced, low}, rings) {
   const metal = new THREE.MeshStandardMaterial({color:0xbdc6d0,metalness:.89,roughness:.29,envMapIntensity:.5});
   const dark = new THREE.MeshStandardMaterial({color:0x22202d,metalness:.75,roughness:.34});
   const enamel = new THREE.MeshStandardMaterial({metalness:.17,roughness:.45,envMapIntensity:.09});
-  const lamp = new THREE.MeshStandardMaterial({metalness:.73,roughness:.28});
+  const batteries = new Map();
+  const toggle = dock.querySelector("[data-battery]");
+  let inspecting=false;
+  function inspect(value){
+    inspecting=value;
+    toggle.setAttribute("aria-pressed",String(value));
+    toggle.textContent=value?"View ring":"View battery · "+designs[index];
+    if(renderer) renderer.domElement.setAttribute("aria-label",rings[index].name+" "+(value?designs[index]+" battery":"ring"));
+    resetView();
+  }
+  function mountBattery(){
+    if(!batteries.has(index))batteries.set(index,batteryFor(index,rings[index].color));
+    battery=batteries.get(index);scene.add(battery);
+  }
+  toggle.onclick=()=>{if(!battery)mountBattery();inspect(!inspecting);audio.ui()};
   const relief = new THREE.MeshStandardMaterial({color:0xf7fbf9,metalness:.38,roughness:.32,envMapIntensity:.42});
   const loaderReady = async () => {
     const asset = await loader.loadAsync("assets/rings.glb");
@@ -80,8 +95,6 @@ export function makeViewer({audio, reduced, low}, rings) {
     model.getObjectByName(current.name).children.filter(o=>o.name.startsWith("Emblem")).forEach(add);
     enamel.color.set(["#d11020","#ff6d11","#fecc06","#00a75a","#00a2ee","#4330be","#c21385","#f5fff8","#10101e"][index]);
     enamel.emissive.set(current.color);
-    lamp.color.copy(enamel.color);
-    lamp.emissive.copy(enamel.emissive);
     const portrait=current.panel.querySelector(".portrait");
     renderer.domElement.setAttribute("aria-label",current.name+" ring. Drag to rotate.");
     portrait.append(renderer.domElement);
@@ -90,14 +103,16 @@ export function makeViewer({audio, reduced, low}, rings) {
   }
   function resetView(){yaw=turn=0;pitch=.84;request()}
   function select(i) {
+    if(battery)scene.remove(battery);
+    battery=null;
     chargingRequest++; index=i; start=0; drag=null;
     rings.forEach(r=>r.panel.querySelector(".portrait").classList.remove("ready"));
     const r=rings[i];
     r.panel.querySelector(".entry").append(dock);
     level.textContent=levels[i]+"%";
     charge.textContent=levels[i]===100?"Charge again":"Charge ring";
-    charge.disabled=false;
-    resetView();
+    charge.disabled=false;toggle.disabled=false;
+    inspect(false);
     paint();
   }
   rings.forEach(({panel},i)=>{
@@ -120,17 +135,8 @@ export function makeViewer({audio, reduced, low}, rings) {
       await pending;
       if(requestId!==chargingRequest) return;
       if(!model) throw new Error("Unable to load ring");
-      if(!battery) {
-        const asset=await loader.loadAsync("assets/green_lantern.glb");
-        if(requestId!==chargingRequest || !visible) return;
-        battery=asset.scene;
-        battery.traverse(o=>{if(o.isMesh)o.material=lamp});
-        const box=new THREE.Box3().setFromObject(battery);
-        const scale=23/box.getSize(new THREE.Vector3()).y;
-        battery.scale.multiplyScalar(scale);
-        battery.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-scale).add(new THREE.Vector3(-7,0,0));
-        scene.add(battery);
-      }
+      if(!battery)mountBattery();
+      inspect(false);toggle.disabled=true;
       start=performance.now();audio.ui();request();
     } catch {if(requestId===chargingRequest){charge.textContent="Retry charge";charge.disabled=false}}
   };
@@ -145,13 +151,19 @@ export function makeViewer({audio, reduced, low}, rings) {
       levels[index]=Math.max(0,Math.min(100,Math.floor((time-start)/28)));
       level.textContent=levels[index]+"%";
       if(levels[index]===100){
-        start=0;charge.disabled=false;charge.textContent="Charge again";audio.construct(true);
+        start=0;charge.disabled=false;toggle.disabled=false;charge.textContent="Charge again";audio.construct(true);
       }
     }
     const intensity=levels[index]/100;
-    const pulse=start?(reduced?1:Math.sin(intensity*Math.PI)):0;
-    if(battery)battery.visible=!!start;
-    lamp.emissiveIntensity=.22+pulse*.7;
+    const pulse=start?(reduced?1:Math.min(1,Math.sin(intensity*Math.PI)*4)):0;
+    body.visible=!inspecting;
+    if(battery){
+      battery.visible=inspecting||!!start;
+      battery.position.set(inspecting?0:-7,index===3?-1.4:0,0);
+      battery.scale.setScalar(inspecting?1.28:.83*pulse);
+      battery.rotation.set(inspecting?pitch-.84:0,inspecting?yaw+.27*Math.sin(turn):.31,0,"YXZ");
+      battery.userData.lens.emissiveIntensity=.55+pulse*1.5;
+    }
     body.position.set(7.4*pulse,-1.1+Math.sin(turn)*.48,2*pulse);
     body.scale.setScalar(1-.44*pulse);
     body.rotation.set(pitch,yaw+Math.sin(turn*.69)*.36,0,"YXZ");
@@ -161,10 +173,10 @@ export function makeViewer({audio, reduced, low}, rings) {
   }
   document.addEventListener("ring-selected",e=>select(e.detail));
   document.addEventListener("oath-state",e=>{reciting=e.detail;request()});
-  document.addEventListener("corps-reset",()=>{start=0;levels.fill(0)});
+  document.addEventListener("corps-reset",()=>{levels.fill(0);select(index)});
   new IntersectionObserver(([e])=>{
     visible=e.isIntersecting;
-    if(!visible){chargingRequest++;start=0;charge.disabled=false;return}
+    if(!visible){chargingRequest++;start=0;charge.disabled=false;toggle.disabled=false;return}
     pending??=loaderReady().catch(()=>{dock.textContent="3D view unavailable. Showing ring portrait."});
     request();
   },{rootMargin:"80px"}).observe(host);

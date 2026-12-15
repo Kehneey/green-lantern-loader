@@ -13,6 +13,57 @@ const questions = [
   ["You have one last charge. How do you use it?",["Give a dying world another spring.",7,4],["Make the danger clear enough that everyone retreats.",2,0],["Carry someone else’s pain for a while.",5,6]]
 ];
 
+// Each phrase corresponds to one decision, in display order.
+const motives = [
+  ["follow the signal into danger", "keep listening for a survivor", "spot hazards before anyone gets hurt"],
+  ["notice the person on their own", "read who holds influence", "look for someone you care about"],
+  ["offer a rival another chance", "recognise a useful alliance", "demand accountability"],
+  ["give your crew a reason to go on", "commit to a plan", "acknowledge what your crew lost"],
+  ["remember an injustice", "honour a promise to protect someone", "keep a lost life in mind"],
+  ["restore a dying world", "make the danger impossible to ignore", "share another person’s pain"]
+];
+const insights = [
+  "Your anger has a direction. You want the harm to stop and someone to answer for it.",
+  "You look for leverage. Even under pressure, you notice who holds something you need.",
+  "You see danger early and know how to make others take it seriously.",
+  "You choose a course of action before you know whether it will work.",
+  "You leave a way forward open for people who might have given up.",
+  "You notice whose burden is heaviest and make room for it.",
+  "The people you care about give you a reason to act.",
+  "You look for what can still grow after a loss.",
+  "You can face an ending and name what others would rather leave unsaid."
+];
+
+function explain(box,rings,history,winner){
+  const reasons=history.flatMap(([primary,secondary],q)=>{
+    if(primary!==winner && secondary!==winner)return [];
+    const answer=questions[q].slice(1).findIndex(([,i])=>i===primary);
+    return [{weight:primary===winner?3:1,text:motives[q][answer]}];
+  }).sort((a,b)=>b.weight-a.weight);
+  const reason=document.createElement("p");
+  reason.className="decision-reason";
+  reason.textContent="You chose to "+reasons.slice(0,2).map(r=>r.text).join(" and to ")+". "+insights[winner];
+  box.append(reason);
+  const breakdown=document.createElement("details");
+  breakdown.className="decision-scores";
+  const summary=document.createElement("summary");
+  summary.textContent="How your answers scored";
+  breakdown.append(summary);
+  const note=document.createElement("p");
+  note.textContent="Each decision gives three points to one ring and one to another. The latest matching answer breaks a tie, with its secondary point counted last.";
+  breakdown.append(note);
+  const scores=rings.map((r,i)=>({r,i,score:history.reduce((sum,[a,b])=>sum+(a===i?3:b===i?1:0),0)}));
+  const high=scores[winner].score;
+  for(const {r,i,score} of scores.sort((a,b)=>b.score-a.score||Number(b.i===winner)-Number(a.i===winner))){
+    const row=document.createElement("div");
+    row.style.setProperty("--fill",score/high*100+"%");
+    row.style.setProperty("--light",r.color);
+    row.innerHTML="<span>"+r.name+"</span><i></i><strong>"+score+"</strong>";
+    breakdown.append(row);
+  }
+  box.append(breakdown);
+}
+
 // A portrait ID card (1080 × 1350, the shape social feeds show whole):
 // the ring, its name, the bearer's callsign, Lantern ID, charge time and the
 // first line of that ring's oath.
@@ -135,7 +186,8 @@ function selection(rings,site,audio) {
     art.src=r.panel.querySelector("img").src;
     art.animate?.(matchMedia("(prefers-reduced-motion: reduce)").matches ? [] :
       [{transform:"scale(.28) rotate(-24deg)",opacity:0},{transform:"none",opacity:1}],{duration:750,easing:"ease-out"});
-    box.innerHTML='<p class="eyebrow">'+r.corp+'</p><p>'+r.panel.querySelector(".lore").textContent+'</p>';
+    box.innerHTML='<p class="eyebrow">'+r.corp+'</p>';
+    explain(box,rings,history,i);
     const note=document.createElement("small");note.setAttribute("role","status");note.className="choice-note";
     const play=()=>site.playOath({track:r.track,label:r.name,host:artBox,stage,button:hear,note,section:stage});
     const hear=button("Hear its oath",()=>hear.classList.contains("playing")?site.stopOath():play(),"lead oath-play");
@@ -165,13 +217,13 @@ function record(){
 function playground({constructs,project}) {
   const select=$("patterns"),stage=$("heroStage"),pad=$("pad"),ctx=pad.getContext("2d");
   constructs.names.forEach((name,i)=>select.add(new Option(name,i)));
-  let current=0, start, strokes=[];
+  let current=-1, start, strokes=[];
   function build(i){
     current=i;select.value=String(i);project(i);
   }
   select.onchange=()=>build(Number(select.value));
-  $("buildBtn").onclick=()=>build((current+1)%constructs.names.length);
-  document.addEventListener("corps-reset",()=>{current=0;select.value="0"});
+  $("buildBtn").onclick=()=>build(stage.closest(".has-construct")?(Math.max(current,0)+1)%constructs.names.length:0);
+  document.addEventListener("corps-reset",()=>{current=-1;select.value="0"});
   stage.onpointerdown=e=>{
     if(e.target.closest("button,select"))return;
     stage.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,0];
@@ -189,7 +241,21 @@ function playground({constructs,project}) {
     if(key==="reset")constructs.resetView();
     else constructs.inspect(key==="left"?-.5:key==="right"?.5:0,0,key==="out"?.86:key==="in"?1.16:1);
   });
-  const clear=()=>{strokes=[];ctx.clearRect(0,0,640,640);$("project").disabled=true};
+  const undo=document.createElement("button");
+  undo.type="button";undo.textContent="Undo";
+  $("erase").before(undo);
+  undo.onclick=()=>{
+    strokes.pop();
+    ctx.clearRect(0,0,640,640);
+    for(const path of strokes){
+      ctx.beginPath();
+      path.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.stroke();
+    }
+    undo.disabled=!strokes.length;
+    $("project").disabled=!strokes.some(p=>p.length>1);
+  };
+  const clear=()=>{undo.disabled=true;strokes=[];ctx.clearRect(0,0,640,640);$("project").disabled=true};
   $("draw").onclick=()=>{clear();$("sketch").showModal()};
   $("erase").onclick=clear;
   function point(event){
@@ -206,7 +272,7 @@ function playground({constructs,project}) {
   }
   pad.onpointerdown=e=>{
     if(!e.isPrimary||strokes.length>=16)return;
-    pad.setPointerCapture(e.pointerId);strokes.push([]);point(e);
+    pad.setPointerCapture(e.pointerId);strokes.push([]);undo.disabled=false;point(e);
   };
   pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))point(e)};
   $("project").onclick=()=>{
