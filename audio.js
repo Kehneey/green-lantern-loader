@@ -422,6 +422,7 @@ export function createAudio() {
     if (!ready || !has(name)) return 0;
 
     const src = play(name, { volume: 1 });
+    voiceStartedAt = ctx.currentTime;
     duck(true);
     src.onended = () => {
       duck(false);
@@ -433,6 +434,12 @@ export function createAudio() {
   }
 
   let voiceSource = null;
+  let voiceStartedAt = 0;
+
+  // Seconds into the voice clip that is playing now, or -1 if none is.
+  function clipTime() {
+    return voiceSource && ready ? ctx.currentTime - voiceStartedAt : -1;
+  }
 
   /* ------------------------------------- */
   /* Oath track                            */
@@ -631,6 +638,7 @@ export function createAudio() {
     hasOath: name => ringTracks.has(name) || buffers.has(name),
     voiceClip,
     stopVoiceClip,
+    clipTime,
     hasTrack,
     hasClip: name => ready && has(name),
     trackTime,
