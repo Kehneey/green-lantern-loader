@@ -146,11 +146,12 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
     frame = requestAnimationFrame(() => {
       frame = 0;
       const h = window.innerHeight;
-      const away = Math.min(1, Math.max(0, window.scrollY / h));
+      const away = Math.min(1, Math.max(0, window.scrollY / Math.max(h, hero.offsetHeight)));
       loaderEl.style.setProperty("--away", away.toFixed(3));
       root.classList.toggle("is-scrolled", window.scrollY > 24);
       // The 3D lantern stops drawing once the hero has scrolled away.
       setScene(away < 0.98);
+      hero.style.setProperty("--scroll", away.toFixed(3));
     });
   }
 
@@ -214,6 +215,7 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
       panels[i].hidden = i !== index;
     });
     spectrumSection.style.setProperty("--hue", tabs[index].style.getPropertyValue("--light"));
+    document.dispatchEvent(new CustomEvent("ring-selected", { detail: index }));
     const button = panels[index].querySelector(".oath-play");
     button.disabled = !audio.hasOath(button.dataset.track);
     button.nextElementSibling.textContent = button.disabled ? "Recording coming soon" : "";
@@ -223,7 +225,8 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
     tab.addEventListener("click", () => selectRing(index));
     tab.addEventListener("keydown", event => {
       const n = tabs.length;
-      const next = { ArrowRight: (index + 1) % n, ArrowLeft: (index + n - 1) % n,
+      const columns = matchMedia("(max-width:899px)").matches ? 3 : 1;
+      const next = { ArrowDown:(index+columns)%n, ArrowUp:(index+n-columns)%n, ArrowRight: (index + 1) % n, ArrowLeft: (index + n - 1) % n,
         Home: 0, End: n - 1 }[event.key];
       if (next === undefined) return;
       event.preventDefault();
@@ -265,6 +268,7 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
 
   return {
     stopOath,
+    selectRing,
     open: openSite,
     close: closeSite,
     get isOpen() {

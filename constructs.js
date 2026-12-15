@@ -178,6 +178,13 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
 
   const live = [];
   let nextBlueprint = 0;
+  const view = { yaw: 0, pitch: 0, zoom: 1 };
+  function inspect(dx = 0, dy = 0, factor = 1) {
+    view.yaw += dx;
+    view.pitch = THREE.MathUtils.clamp(view.pitch + dy, -1.5, 1.5);
+    view.zoom = THREE.MathUtils.clamp(view.zoom * factor, .65, 1.26);
+  }
+  function resetView() { Object.assign(view, { yaw: 0, pitch: 0, zoom: 1 }); }
   const clock = { value: 0 };
   let needsClear = false;
 
@@ -185,8 +192,8 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
 
     if (!renderer) return;
 
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
+    const w = Math.max(1, container.clientWidth);
+    const h = Math.max(1, container.clientHeight);
     renderer.setSize(w, h);
     camera.left = -w / 2;
     camera.right = w / 2;
@@ -200,6 +207,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
         obj.position.set(area.x - w / 2, h / 2 - area.y, obj.position.z);
         obj.scale.setScalar(unit);
       }
+      c.unit = unit;
       c.label.style.left = area.x + "px";
       c.label.style.top = (area.y + unit * 1.7) + "px";
     }
@@ -262,8 +270,10 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
     dir.x += (Math.random() - 0.5) * 0.6;
     dir.y += (Math.random() - 0.5) * 0.6;
     dir.z = 0.4 + Math.random() * 0.6;
-    const from = home.clone().addScaledVector(dir.normalize(), 1.8 + Math.random() * 0.6);
+    const from = home.clone().addScaledVector(dir.normalize(), .22 + Math.random() * .23);
 
+    from.y = -1.6;
+    from.x *= .13;
     holder.position.copy(from);
     holder.scale.setScalar(0.2);
 
@@ -337,7 +347,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   }
 
   // `maxSize` (px) caps the construct so it fits a given space.
-  function spawn(x, y, labelLayer, maxSize = Infinity) {
+  function spawn(x, y, labelLayer, maxSize = Infinity, index, strokes) {
     if (!ensureRenderer()) return;
 
     // One projection at a time. Bound GPU work even on rapid taps.
@@ -348,12 +358,21 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       building[0].t = 0;
     }
 
-    const blueprint = BLUEPRINTS[nextBlueprint];
-    nextBlueprint = (nextBlueprint + 1) % BLUEPRINTS.length;
+    resetView();
+    if (index !== undefined) nextBlueprint = index;
+    const blueprint = strokes ? {
+      name: "Your construct",
+      parts: () => strokes.map(path => {
+        const points = path.map(([x, y], j) => new THREE.Vector3(x, y, .14 * Math.sin(j / path.length * Math.PI)));
+        const line = new THREE.CatmullRomCurve3(points);
+        return p(new THREE.TubeGeometry(line, Math.min(180, points.length * 3), .047, 10), [0,0,0]);
+      })
+    } : BLUEPRINTS[nextBlueprint];
+    if (!strokes) nextBlueprint = (nextBlueprint + 1) % BLUEPRINTS.length;
 
     const specs = blueprint.parts();
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
     const unit = Math.min(210, w / 3.9, h / 3.9, maxSize / 3.65);
 
     const cx = x;
@@ -416,7 +435,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       stagger,
       assembleEnd,
       locked: 0,
-      age: 0
+      unit, age: 0
     });
 
     onStatus(`Blueprint · ${blueprint.name}`);
@@ -450,11 +469,10 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       const c = live[i];
       c.t += dt;
 
-      if (!reducedMotion) {
-        c.age += dt;
-        c.root.rotation.y = .48 * Math.sin(c.age * .86 - .75);
-        c.root.rotation.x = .15 * Math.cos(c.age * .63);
-      }
+      if (!reducedMotion) c.age += dt;
+      c.root.scale.setScalar(c.unit * view.zoom);
+      c.root.rotation.y = view.yaw + .4 * Math.sin(c.age * .74 - .75);
+      c.root.rotation.x = view.pitch + .13 * Math.cos(c.age * .63);
 
       if (c.phase === "build") {
         // 1. The drawing frame appears.
@@ -560,13 +578,13 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
   }
 
   // Build one centred in a given open area of the screen.
-  function spawnCenter(labelLayer, area = null) {
+  function spawnCenter(labelLayer, area = null, index, strokes) {
     if (!area) {
-      spawn(window.innerWidth / 2, window.innerHeight * 0.52, labelLayer);
+      spawn(container.clientWidth / 2, container.clientHeight * 0.52, labelLayer);
       return;
     }
-    spawn(area.x, area.y, labelLayer, area.size);
+    spawn(area.x, area.y, labelLayer, area.size, index, strokes);
   }
 
-  return { spawn, spawnCenter, update, resize, clear };
+  return { names: BLUEPRINTS.map(b => b.name), inspect, resetView, spawn, spawnCenter, update, resize, clear };
 }

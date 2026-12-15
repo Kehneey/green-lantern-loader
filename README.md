@@ -12,9 +12,9 @@ It opens on a film title card (the Enter ring fills as the models load), then **
 4. **Hold to charge.** As the charge climbs, the oath is spoken line by line and each line lands as a huge trailer title card, word by word, as it is said. Let go and the charge pauses (and slowly drains); the oath never repeats or talks over itself, and the ring will not finish until the whole oath has been said.
 5. **Finale.** The ring says "Ring fully charged." Flash, shockwave, then the ending: *Welcome, Green Lantern of Sector 2814. Earth's guardian.*
 
-Then the ring builds the landing page in front of you: blueprint lines draw across the frame, each part's outline is traced in green light and the part locks in solid, one after another ("Constructing 3 / 5"). The letterbox opens and the page scrolls: below the hero is **The emotional spectrum**, seven colours plus Life and Death. Select a ring to see its portrait and play its oath when available. **Recharge** (top right or at the bottom) takes you back to the start. The site is an unofficial fan tribute.
+Then the ring builds the landing page in front of you: blueprint lines draw across the frame, each part's outline is traced in green light and the part locks in solid, one after another ("Constructing 3 / 5"). The letterbox opens and the page scrolls: below the hero is **The emotional spectrum**, seven colours plus Life and Death. Select a ring to inspect its model and play its oath when available. **Recharge** (top right or at the bottom) takes you back to the start. The site is an unofficial fan tribute.
 
-The hero is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds until you replace it. The first one builds on its own; after that, press **Build next construct** or tap anywhere.
+The hero is a construct stage. The lantern settles behind the title, and the ring builds constructs in the open frame: a drawing frame appears, each part's outline is traced in order, the parts fly in and lock onto their outlines ("Assembling 3 / 7"), then the finished construct flares, is named, holds until you replace it. The first one builds on its own; after that, press **Next construct**, select a design or tap the projection. Drag to rotate and use the zoom controls to inspect it. **Draw your own** projects up to 16 strokes as glowing tubes. The small percentage beside the ID shows simulated reserve during each projection.
 
 If you hesitate, a ghost glove demonstrates the next move. Drop the ring and it falls and bounces; you can even throw it at the edge. Knock it again later for a quick power reading.
 
@@ -83,7 +83,7 @@ The project is static and can be published with GitHub Pages from the repository
 
 ## Ring gallery
 
-Each tab uses a transparent Blender render in `assets/rings/`. The original interactive loader still uses the two GLB models. Select a ring with a click, tap, Left/Right, Home or End. Stop playback with the same button, by switching tabs, muting sound or recharging.
+The interactive viewer loads `assets/rings.glb` as the gallery comes into view. It shares the Willpower band, bezel and enamel across nine groups of raised emblems. Blender portraits in `assets/rings/` are used for the fallback, quiz and ID cards. The original interactive loader still uses the two GLB models. Select a ring with a click, tap, Left/Right, Home or End. Stop playback with the same button, by switching tabs, muting sound or recharging.
 
 Willpower replays the existing `oath_track.mp3`. To enable more oaths, put recordings in `assets/audio/` using these names:
 
@@ -92,3 +92,13 @@ Willpower replays the existing `oath_track.mp3`. To enable more oaths, put recor
 - `ring_life.mp3`, `ring_death.mp3`
 
 Run `python tools/pack_audio.py` before local testing. The Pages workflow runs it on deployment. The gallery loads these extra recordings on demand. Tabs without a recording show “Recording coming soon”.
+
+## Beyond the loader
+
+- The gallery has a shared 3D viewer with independent charge levels, turn controls and a colour-matched battery for each ring. The charge simulation is independent of oath playback.
+- Save ID and Save result generate 1440 by 900 PNGs locally. Compatible browsers can also share the result using the system share sheet.
+- The six-question quiz gives three points to the primary ring and one to a secondary ring per choice. The most recently credited tied ring wins. It is a fan activity, not a psychological assessment.
+- Beyond Earth projects a rotating set of seven worlds onto a canvas. The positions are illustrative. Drag horizontally, select a world or use Overview to reset the view.
+- Open the archive entries to read short stories about the Corps. Recharge restarts the experience.
+
+The landing interactions are in `corps.js`, the ring simulator in `viewer.js`, the star chart and archives in `worlds.js`, and responsive styles in `corps.css`. The original Pages workflow still deploys only from main on push.
