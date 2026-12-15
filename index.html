@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syncopate:wght@400;700&family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="site.css" />
@@ -116,17 +116,17 @@
       <nav class="site-nav" aria-label="Site">
         <a class="site-mark" href="#top" data-build="1">Sector <b>2814</b></a>
         <div class="site-links" data-build="2">
-          <button type="button" id="menuToggle" aria-expanded="false" aria-controls="chapters">Menu</button>
+          <button type="button" id="menuToggle" aria-expanded="false" aria-controls="chapters">Explore</button>
           <div id="chapters">
-            <a href="#top">Constructs</a>
-            <a href="#spectrum">The spectrum</a>
-            <a href="#choose">Find your ring</a>
-            <a href="#worlds">Worlds</a>
-            <a href="#archives">Archives</a>
+            <a href="#top"><span>01</span>Constructs</a>
+            <a href="#spectrum"><span>02</span>The spectrum</a>
+            <a href="#choose"><span>03</span>Find your ring</a>
+            <a href="#worlds"><span>04</span>Beyond Earth</a>
+            <a href="#lanterns"><span>05</span>Lanterns of Earth</a>
+            <a href="#archives"><span>06</span>Archives</a>
           </div>
-          <button type="button" id="siteRecharge">Recharge</button>
-          <button class="sound" id="siteSound" type="button" aria-pressed="false" aria-label="Sound">
-            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-text" aria-hidden="true">Sound</span>
+          <button class="sound" id="siteSound" type="button">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-text" id="siteSoundText">Sound off</span>
           </button>
         </div>
       </nav>
@@ -136,18 +136,19 @@
         <div class="blueprint" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <div class="hero-head">
-          <h1 id="revealTitle" data-build="3">
+          <p class="eyebrow hero-chapter" data-build="3">01 &nbsp; / &nbsp; Construct stage</p>
+          <h1 id="revealTitle" data-build="4">
             <span class="title-line">Welcome to the Corps</span>
             <span class="title-line title-accent">Green <span>Lantern</span></span>
           </h1>
-          <p class="hero-sector" data-build="4">Sector 2814 &nbsp;·&nbsp; Earth's guardian</p>
-          <p class="hero-id" data-build="5"><span id="callsign"></span> &nbsp;·&nbsp; <span id="lanternId"></span> &nbsp;·&nbsp; <span id="chargeTime"></span> <span id="powerLevel">100%</span></p>
+          <p class="hero-sector" data-build="5">Sector 2814 &nbsp;·&nbsp; Earth's guardian</p>
         </div>
 
         <div class="hero-stage" id="heroStage">
           <i aria-hidden="true"></i>
           <div class="projector" aria-hidden="true"><span></span><img src="assets/rings/willpower.webp" alt=""></div>
           <div class="stage-tools" aria-label="Construct controls" role="group">
+            <select id="patterns" aria-label="Choose a construct"></select>
             <button type="button" data-view="left" aria-label="Rotate left">↶</button>
             <button type="button" data-view="right" aria-label="Rotate right">↷</button>
             <button type="button" data-view="out" aria-label="Zoom out">−</button>
@@ -159,16 +160,26 @@
         <div class="hero-foot">
           <p class="construct-readout" id="constructReadout" aria-live="polite"></p>
           <div class="builder" data-build="6">
-            <div class="pick"><select id="patterns" aria-label="Choose a construct"></select>
-              <button type="button" id="draw">Draw your own</button>
-            </div>
-            <div class="hero-actions">
-            <button id="buildBtn" type="button" class="primary">Next construct</button>
-            <button id="copyId" type="button">Copy ID</button>
-            <button type="button" id="card">Save ID</button>
+            <button id="buildBtn" type="button" class="primary">Build a construct</button>
+            <button type="button" id="draw" class="text-link">or draw your own</button>
+          </div>
+          <div class="record" data-build="7">
+            <button type="button" id="recordToggle" class="record-chip" aria-expanded="false" aria-controls="recordCard">
+              <span class="record-dot" aria-hidden="true"></span>Your record <b id="powerLevel">100%</b>
+            </button>
+            <div class="record-card" id="recordCard" hidden>
+              <dl>
+                <div><dt>Callsign</dt><dd id="callsign"></dd></div>
+                <div><dt>Lantern ID</dt><dd id="lanternId"></dd></div>
+                <div><dt>Charge</dt><dd id="chargeTime"></dd></div>
+              </dl>
+              <div class="record-actions">
+                <button id="copyId" type="button">Copy ID</button>
+                <button type="button" id="card">Save ID card</button>
+              </div>
             </div>
           </div>
-          <a class="hero-next" href="#spectrum" data-build="7">
+          <a class="hero-next" href="#spectrum" data-build="8">
             <span>Explore the nine rings</span>
             <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6 1v17M1 13l5 5 5-5" /></svg>
           </a>
@@ -180,6 +191,7 @@
           <div class="archive-inner">
             <p class="eyebrow">02 &nbsp; / &nbsp; Power rings</p>
             <h2 id="spectrumTitle">The emotional spectrum</h2>
+            <p class="swipe-hint" aria-hidden="true">Swipe to change rings</p>
             <div class="ring-tabs" role="tablist" aria-label="Power rings">
               <button type="button" id="tab-rage" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-rage" style="--light:#ff5252">Rage</button>
               <button type="button" id="tab-avarice" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-avarice" style="--light:#ff922e">Avarice</button>
@@ -198,7 +210,7 @@
                 <h3>Rage</h3>
                 <p class="lore">A red ring finds someone with a wound that never healed. Once the ring takes over, its fire replaces the bearer’s blood.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_rage" aria-describedby="note-0"><span>Play oath</span></button>
-                <small role="status" id="note-0">Recording coming soon</small>
+                <small role="status" id="note-0">Loading…</small>
               </div>
             </section>
             <section id="panel-avarice" role="tabpanel" aria-labelledby="tab-avarice" tabindex="0" hidden>
@@ -208,7 +220,7 @@
                 <h3>Avarice</h3>
                 <p class="lore">Larfleeze keeps the orange light for himself. His army is made of light, shaped like the beings whose identities he stole.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_avarice" aria-describedby="note-1"><span>Play oath</span></button>
-                <small role="status" id="note-1">Recording coming soon</small>
+                <small role="status" id="note-1">Loading…</small>
               </div>
             </section>
             <section id="panel-fear" role="tabpanel" aria-labelledby="tab-fear" tabindex="0" hidden>
@@ -218,7 +230,7 @@
                 <h3>Fear</h3>
                 <p class="lore">A yellow ring seeks someone who can inspire great fear. Sinestro believes a frightened universe is an orderly one.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_fear" aria-describedby="note-2"><span>Play oath</span></button>
-                <small role="status" id="note-2">Recording coming soon</small>
+                <small role="status" id="note-2">Loading…</small>
               </div>
             </section>
             <section id="panel-willpower" role="tabpanel" aria-labelledby="tab-willpower" tabindex="0">
@@ -228,7 +240,7 @@
                 <h3>Willpower</h3>
                 <p class="lore">A green ring chooses someone who can overcome fear. Picture a shield, hold it in your mind, and the ring gives it form.</p>
                 <button class="oath-play" type="button" disabled data-track="oath_track" aria-describedby="note-3"><span>Play oath</span></button>
-                <small role="status" id="note-3">Recording coming soon</small>
+                <small role="status" id="note-3">Loading…</small>
               </div>
             </section>
             <section id="panel-hope" role="tabpanel" aria-labelledby="tab-hope" tabindex="0" hidden>
@@ -238,7 +250,7 @@
                 <h3>Hope</h3>
                 <p class="lore">A blue ring brings strength to those who still believe. Beside a Green Lantern, it can push a power ring beyond its usual charge.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_hope" aria-describedby="note-4"><span>Play oath</span></button>
-                <small role="status" id="note-4">Recording coming soon</small>
+                <small role="status" id="note-4">Loading…</small>
               </div>
             </section>
             <section id="panel-compassion" role="tabpanel" aria-labelledby="tab-compassion" tabindex="0" hidden>
@@ -248,7 +260,7 @@
                 <h3>Compassion</h3>
                 <p class="lore">An indigo ring makes its bearer feel another person’s suffering. The Tribe offers that experience even to those who once showed no mercy.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_compassion" aria-describedby="note-5"><span>Play oath</span></button>
-                <small role="status" id="note-5">Recording coming soon</small>
+                <small role="status" id="note-5">Loading…</small>
               </div>
             </section>
             <section id="panel-love" role="tabpanel" aria-labelledby="tab-love" tabindex="0" hidden>
@@ -258,7 +270,7 @@
                 <h3>Love</h3>
                 <p class="lore">The violet light follows the bonds between people. A Star Sapphire can sense a loved one in danger across the stars.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_love" aria-describedby="note-6"><span>Play oath</span></button>
-                <small role="status" id="note-6">Recording coming soon</small>
+                <small role="status" id="note-6">Loading…</small>
               </div>
             </section>
             <section id="panel-life" role="tabpanel" aria-labelledby="tab-life" tabindex="0" hidden>
@@ -268,7 +280,7 @@
                 <h3>Life</h3>
                 <p class="lore">The white light unites the seven colours of the spectrum. In the hands of a White Lantern, it can restore life.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_life" aria-describedby="note-7"><span>Play oath</span></button>
-                <small role="status" id="note-7">Recording coming soon</small>
+                <small role="status" id="note-7">Loading…</small>
               </div>
             </section>
             <section id="panel-death" role="tabpanel" aria-labelledby="tab-death" tabindex="0" hidden>
@@ -278,7 +290,7 @@
                 <h3>Death</h3>
                 <p class="lore">Black rings seek the dead. They draw on memories of the people they raise to stir powerful emotions in the living.</p>
                 <button class="oath-play" type="button" disabled data-track="ring_death" aria-describedby="note-8"><span>Play oath</span></button>
-                <small role="status" id="note-8">Recording coming soon</small>
+                <small role="status" id="note-8">Loading…</small>
               </div>
             </section>
           </div>
@@ -304,8 +316,25 @@
           <div class="planet-copy"><div id="planetInfo" aria-live="polite"></div><div id="destinations"></div></div>
         </div>
       </section>
+      <section class="corps-chapter roster" id="lanterns" aria-labelledby="rosterTitle">
+        <div class="roster-head">
+          <p class="eyebrow">05 &nbsp; / &nbsp; Roll call</p>
+          <h2 id="rosterTitle">Lanterns of Earth</h2>
+          <p>Sector 2814 has produced more Green Lanterns than any other. Each one shapes the light their own way.</p>
+        </div>
+        <div class="roster-body">
+          <ol class="roster-list" id="rosterList" role="tablist" aria-label="Lanterns of Earth" aria-orientation="vertical"></ol>
+          <div class="roster-detail" id="rosterDetail" role="tabpanel" tabindex="0"></div>
+        </div>
+      </section>
       <section class="corps-chapter records" id="archives" aria-labelledby="archiveTitle">
-        <div><p class="eyebrow">05 &nbsp; / &nbsp; Corps records</p><h2 id="archiveTitle">The archives</h2></div>
+        <div class="records-side">
+          <p class="eyebrow">06 &nbsp; / &nbsp; Corps records</p><h2 id="archiveTitle">The archives</h2>
+          <figure class="records-plate" aria-hidden="true">
+            <img id="recordArt" src="assets/rings/willpower.webp" alt="" loading="lazy" width="720" height="720">
+            <figcaption><span id="recordNum">01</span><span id="recordLine"></span></figcaption>
+          </figure>
+        </div>
         <div id="records"></div>
       </section>
       <dialog id="sketch"><form method="dialog"><button aria-label="Close drawing pad">Close</button></form>
@@ -313,9 +342,14 @@
         <canvas id="pad" width="640" height="640" aria-label="Drawing pad"></canvas>
         <div class="pad-tools"><button id="erase">Clear</button><button id="project" disabled>Project drawing</button></div>
       </dialog>
-      <footer class="site-foot">
-        <p>An unofficial fan tribute. Green Lantern and related names are trademarks of DC; this site is not affiliated with or endorsed by DC.</p>
-        <button type="button" id="restart">Recharge the ring</button>
+      <footer class="site-foot" aria-labelledby="closingTitle">
+        <p class="eyebrow">End of transmission</p>
+        <h2 id="closingTitle" class="closing">
+          <span>In brightest day,</span>
+          <span>in blackest night</span>
+        </h2>
+        <p class="closing-sub">The ring is spent. Charge it again and take the oath once more.</p>
+        <button type="button" id="restart" class="closing-cta">Recharge the ring</button>
       </footer>
     </div>
 

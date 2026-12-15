@@ -188,7 +188,7 @@ export function createVoice({ audio = null, onSpeakingChange = () => {} } = {}) 
     // A recorded clip: spread the words across it, weighted by how long each
     // one takes to say. Trim silence from the files so this lines up.
     if (clip && audio) {
-      const duration = audio.voiceClip(clip, () => finish());
+      const duration = audio.voiceClip(clip, () => finish(), { keepMusic: true });
 
       if (duration > 0) {
         let t = 0;

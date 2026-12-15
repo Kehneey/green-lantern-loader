@@ -8,6 +8,9 @@
     "ring_hope": "packed/ring_hope.json",
     "ring_life": "packed/ring_life.json",
     "ring_love": "packed/ring_love.json",
-    "ring_rage": "packed/ring_rage.json"
+    "ring_rage": "packed/ring_rage.json",
+    "vo_ring_full": "packed/vo_ring_full.json",
+    "vo_ring_low": "packed/vo_ring_low.json",
+    "vo_welcome": "packed/vo_welcome.json"
   }
 }

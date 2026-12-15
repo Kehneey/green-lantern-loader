@@ -118,7 +118,7 @@ summary {cursor:pointer}
 .records {align-items:start}
 #records details {border-top:1px solid #ffffff2b}
 #records summary {display:flex;align-items:center;gap:20px;list-style:none;font-size:clamp(16px,1.4vw,22px);padding:23px 0}
-#records summary span {color:var(--green);font:12px monospace}
+#records summary span {color:var(--green)}
 #records summary::after {content:"+";margin-left:auto;color:var(--green)}
 #records details[open] summary::after {content:"−"}
 #records p {margin:0 0 28px 36px}
@@ -204,3 +204,192 @@ summary {cursor:pointer}
 #questionTitle {scroll-margin-block:110px 10px}
 .hero-stage .stage-tools {touch-action:manipulation}
 @media(max-width:400px){.site-mark {font-size:8px}.site-nav,.site-links {gap:6px}.site-nav {padding-inline:7px}}
+
+/* ================================================================= */
+/* Pass 2: simpler hero, Explore menu, tinted spectrum, roll call,   */
+/* archives plate, closing scene. Headings: Bebas Neue. Everything   */
+/* else: Inter.                                                       */
+/* ================================================================= */
+
+/* The lantern bows out once the page is built. */
+.loader.is-site.lantern-gone .three-stage {opacity:0;transition:opacity 1.2s ease}
+.loader.is-site.lantern-gone .beam-layer {opacity:0}
+
+/* Focus: one clear ring everywhere on the site. */
+.site :is(button,select,summary,a,[tabindex]):focus-visible,
+dialog :is(button,canvas):focus-visible {outline:2px solid #fff !important;outline-offset:3px;box-shadow:0 0 0 6px #38ff7f40}
+.ring-tabs button:focus-visible {outline-offset:-4px !important}
+.site [role=tabpanel]:focus-visible {outline:1px dashed color-mix(in srgb,var(--hue,var(--green)) 70%,#fff) !important;outline-offset:8px;box-shadow:none}
+
+/* --- Nav: one Explore menu and a labelled sound switch --------------- */
+.site-links {position:relative}
+.site-nav .site-links #menuToggle {display:flex;gap:2px}
+.site-nav #chapters {display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:#04100efa;padding:10px 6px;border:1px solid #ffffff1f;box-shadow:0 20px 50px #000b}
+.site-nav #menuToggle[aria-expanded=true]+#chapters {display:grid;gap:0}
+.site-nav #chapters a {display:flex;align-items:center;gap:14px;min-height:44px;padding:4px 14px;font-size:11px;letter-spacing:.16em;color:#d4e6dc}
+.site-nav #chapters a span {color:var(--tone);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.site-nav #chapters a:hover {background:#ffffff0a;color:#fff}
+.site-nav .site-links .sound-text {display:inline;margin-left:10px}
+.site.is-chosen .site-mark::before {border-color:var(--tone);box-shadow:0 0 15px color-mix(in srgb,var(--tone) 60%,transparent)}
+
+/* --- Hero ------------------------------------------------------------ */
+.hero-chapter {margin:0 0 4px;padding:0}
+.hero .builder {display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;max-width:none;width:auto}
+#buildBtn {min-height:52px;padding:15px 30px;border:0;border-radius:2px;background:var(--green);color:#001908;font:700 12px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;box-shadow:0 10px 36px #38ff7f38;transition:background .25s ease,transform .25s ease}
+#buildBtn:hover {background:#baffcf}
+#buildBtn:active {transform:scale(.98)}
+.text-link {min-height:44px;padding:8px 2px;border:0;background:none;color:#c4e6d3;font-size:14px;text-decoration:underline;text-decoration-color:#38ff7f80;text-underline-offset:5px;transition:color .2s ease}
+.text-link:hover {color:#fff;text-decoration-color:currentColor}
+.hero .stage-tools {transition:opacity .6s ease,visibility .6s}
+.hero:not(.has-construct) .stage-tools {opacity:0;visibility:hidden}
+.stage-tools select {min-height:42px;max-width:190px;padding:8px 10px;border:1px solid #ccffe339;border-radius:4px;background:#081612e6;color:var(--mint);font-size:13px}
+.record {position:relative;margin-top:4px}
+.record-chip {display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:8px 18px 8px 14px;border:1px solid #ccffe330;border-radius:999px;background:#06140fcc;color:#d9eee5;font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.record-chip:hover {border-color:var(--green)}
+.record-chip b {color:var(--green);font-weight:600;font-variant-numeric:tabular-nums}
+.record-dot {width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.record-card {position:absolute;left:0;bottom:calc(100% + 10px);z-index:20;width:min(320px,88vw);padding:18px;background:#04100ef7;border:1px solid #ccffe32e;box-shadow:0 24px 60px #000c;text-align:left}
+.record-card[hidden] {display:none}
+.record-card dl {display:grid;gap:12px;margin:0 0 16px}
+.record-card dt {color:#8fb3a2;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.record-card dd {margin:2px 0 0;color:#f2fbf6;font:400 26px/1.1 var(--drama);letter-spacing:.04em}
+.record-actions {display:flex;gap:8px}
+.record-actions button {flex:1;min-height:42px;border:1px solid #ccffe339;border-radius:4px;background:#081612;color:#d9eee5;font-size:12px;letter-spacing:.08em}
+.record-actions button:hover {border-color:var(--green)}
+@media (prefers-reduced-motion:no-preference) {
+  .record-dot {animation:recordPulse 2.4s ease-in-out infinite}
+  @keyframes recordPulse {50%{opacity:.35}}
+}
+
+/* --- Spectrum: the whole chapter takes the ring's colour ------------- */
+.spectrum-section {
+  background:
+    radial-gradient(ellipse 70% 60% at 26% 56%,color-mix(in srgb,var(--hue) 30%,#030708),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--hue) 9%,#030708),color-mix(in srgb,var(--hue) 4%,#020504));
+  border-top:1px solid color-mix(in srgb,var(--hue) 45%,transparent);
+  transition:--hue .6s ease
+}
+.ring-tabs {position:relative;padding-bottom:8px}
+.ring-tabs::after {content:"";position:absolute;bottom:0;height:2px;width:calc((100% - 40px) / 9);left:calc(var(--tab,3) * ((100% - 40px) / 9 + 5px));background:var(--hue);box-shadow:0 0 16px var(--hue);transition:left .5s cubic-bezier(.65,0,.35,1)}
+.spectrum-section .archive-inner h2 {transition:color .6s ease}
+.swipe-hint {display:none}
+.oath-next {display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0 0 0 10px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--next,#fff) 55%,transparent);background:#00000033;color:#eaf5ef;font:600 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;vertical-align:top}
+.oath-next[hidden] {display:none}
+.oath-next b {color:var(--next);font-weight:700}
+.oath-next:hover {background:color-mix(in srgb,var(--next) 16%,transparent)}
+@media (prefers-reduced-motion:no-preference) {
+  .portrait img,.entry {animation:arriveSide .5s cubic-bezier(.16,1,.3,1) both}
+  @keyframes arriveSide {from {opacity:0;transform:translate(var(--from,0px),10px)}}
+  .oath-next:not([hidden]) {animation:arriveSide .5s cubic-bezier(.16,1,.3,1) both}
+  .oath-next i {display:inline-block;animation:nudgeX 1.8s ease-in-out infinite}
+  @keyframes nudgeX {50%{transform:translateX(4px)}}
+}
+@media (max-width:899px) {
+  .ring-tabs::after {display:none}
+  .oath-next {margin:10px 0 0}
+}
+@media (hover:none) and (max-width:899px) {
+  .swipe-hint {display:block;margin:-10px 0 14px;color:color-mix(in srgb,var(--hue) 70%,#fff);font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+  .swipe-hint::before,.swipe-hint::after {content:"←";margin-right:10px;opacity:.6}
+  .swipe-hint::after {content:"→";margin:0 0 0 10px}
+  .swiped .swipe-hint {opacity:0;transition:opacity .6s}
+}
+
+/* --- Ring selection: the reveal plays the oath over the ring --------- */
+#choose {--hue:var(--tone)}
+#answers button:first-of-type {background:#081612c9;color:#d9eee5;font-weight:400}
+#answers .lead {background:var(--tone);color:#04100d;font-weight:700;border-color:transparent}
+#answers .lead:hover {background:color-mix(in srgb,var(--tone) 75%,#fff)}
+#answers .oath-play {justify-content:flex-start;padding:16px 22px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+#answers .quiet {font-size:13px}
+#answers .eyebrow {margin-bottom:0}
+.choice-note {display:block;min-height:1.3em;color:#bcd0c7;font-size:13px}
+.choice-actions {display:flex;flex-wrap:wrap;gap:8px}
+.choice-art .oath-captions .cap-line {font-size:clamp(34px,4.3vw,74px)}
+.choice-art .oath-captions .cap-line.is-final {font-size:clamp(38px,4.9vw,84px)}
+.choice-art img {transition:opacity .8s ease,filter .8s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
+#choose.is-reciting .choice-art img {opacity:.16;filter:blur(4px) saturate(.6);transform:scale(.94)}
+@media (hover:none) {#choose.is-reciting .choice-art img {filter:none}}
+@media (max-width:899px) {
+  .choice-actions {justify-content:center}
+  .choice-art .oath-captions .cap-line {font-size:clamp(30px,9vw,46px)}
+}
+
+/* --- Star chart ------------------------------------------------------ */
+.world-link {display:inline-flex;align-items:center;gap:12px;min-height:46px;margin-top:6px;padding:13px 18px;border:1px solid color-mix(in srgb,var(--to) 60%,transparent);border-radius:0;background:color-mix(in srgb,var(--to) 10%,transparent);color:#f2fbf6;font:600 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.world-link i {color:var(--to);font-style:normal}
+.world-link:hover {background:color-mix(in srgb,var(--to) 22%,transparent)}
+
+/* --- Lanterns of Earth ----------------------------------------------- */
+.roster {background:radial-gradient(ellipse 60% 70% at 85% 40%,#0a3a2240,transparent 70%),#020705}
+.roster-head p:not(.eyebrow) {margin:18px 0 0}
+.roster-body {display:grid;grid-template-columns:minmax(260px,.8fr) 1.4fr;gap:6vw;margin-top:clamp(36px,6vh,64px);align-items:start}
+.roster-list {list-style:none;margin:0;padding:0;border-top:1px solid #ffffff1f}
+.roster-list button {display:flex;align-items:baseline;gap:18px;width:100%;min-height:58px;padding:12px 0 10px 18px;border:0;border-bottom:1px solid #ffffff1f;background:none;color:#9fb8ad;font:400 clamp(28px,2.6vw,42px)/1 var(--drama);letter-spacing:.04em;text-align:left;text-transform:uppercase;position:relative;transition:color .25s ease,padding .4s cubic-bezier(.16,1,.3,1)}
+.roster-list button span {min-width:3.2em;color:#6d8a7d;font:600 11px/1 Inter,sans-serif;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.roster-list button::before {content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;background:var(--green);box-shadow:0 0 12px var(--green);transform:scaleY(0);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.roster-list button:hover {color:#e9f5ee}
+.roster-list button[aria-selected=true] {color:#fff;padding-left:28px}
+.roster-list button[aria-selected=true] span {color:var(--green)}
+.roster-list button[aria-selected=true]::before {transform:none}
+.roster-detail {position:relative;min-height:440px;padding-right:clamp(0px,9vw,180px)}
+.roster-detail h3 {margin:0 0 18px;font:400 clamp(56px,7.4vw,128px)/.9 var(--drama);text-transform:uppercase;letter-spacing:.01em;color:#f4fbf6}
+.roster-detail p.roster-style {font-size:15px;color:#d6e8de}
+.roster-style b {display:block;margin-bottom:4px;color:var(--green);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.roster-glyph {position:absolute;top:-10px;right:0;width:clamp(110px,12vw,190px);height:auto;fill:none;stroke:var(--green);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 8px #38ff7fa0);opacity:.9}
+.roster-glyph path {stroke-dasharray:1;stroke-dashoffset:0}
+.roster-time {position:relative;display:flex;justify-content:space-between;margin-top:34px;padding-top:16px;border-top:1px solid #ffffff26;color:#6d8a7d;font-size:11px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.roster-time b,.roster-time i {position:absolute;top:-4px;left:var(--at);width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#2f5a46}
+.roster-time i {top:-7px;width:13px;height:13px;margin-left:-6.5px;background:var(--green);box-shadow:0 0 14px var(--green);z-index:1}
+@media (prefers-reduced-motion:no-preference) {
+  .roster-detail.is-drawn .roster-glyph path {animation:drawGlyph 1.6s cubic-bezier(.65,0,.35,1) both}
+  @keyframes drawGlyph {from {stroke-dashoffset:1}}
+  .roster-detail.is-drawn > :not(svg,.roster-time) {animation:arriveSide .55s cubic-bezier(.16,1,.3,1) both}
+  .roster-detail.is-drawn > h3 {animation-delay:.05s}
+  .roster-detail.is-drawn > p:nth-of-type(2) {animation-delay:.1s}
+  .roster-detail.is-drawn > p:nth-of-type(3) {animation-delay:.15s}
+  .roster-time i {transition:left .6s cubic-bezier(.65,0,.35,1)}
+}
+
+/* --- Archives: the open record features on the left ------------------ */
+.records-side {position:sticky;top:96px;align-self:start}
+.records-plate {position:relative;margin:clamp(24px,5vh,56px) 0 0;display:grid;justify-items:start;gap:20px}
+.records-plate img {width:min(78%,380px);height:auto;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--plate,#42ff91) 40%,transparent)) drop-shadow(0 20px 20px #000a)}
+.records-plate figcaption {display:grid;gap:6px;max-width:30ch;padding-left:18px;border-left:2px solid var(--plate,#42ff91)}
+.records-plate figcaption span:first-child {color:var(--plate,#42ff91);font:400 44px/1 var(--drama)}
+.records-plate figcaption span:last-child {color:#e2efe8;font-size:clamp(17px,1.4vw,22px);line-height:1.45}
+#records summary span {font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+
+/* --- Closing scene --------------------------------------------------- */
+.site-foot {position:relative;gap:20px;padding:clamp(110px,20vh,220px) var(--space) calc(var(--safe-b) + clamp(80px,14vh,140px));background:radial-gradient(ellipse 70% 60% at 50% 100%,#0c5a3155,transparent 70%),#010302;border-top:1px solid #c5fdd51a;overflow:clip}
+.site-foot .eyebrow {color:var(--tone);margin:0}
+.closing {margin:0;font:400 clamp(58px,11vw,190px)/.86 var(--drama);letter-spacing:.01em;text-transform:uppercase}
+.closing span {display:block}
+.closing span:last-child {background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 45%,#fff),var(--tone));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 34px color-mix(in srgb,var(--tone) 45%,transparent))}
+.site-foot p.closing-sub {max-width:44ch;color:#c4d8ce;font-size:clamp(15px,1.2vw,19px)}
+.site-foot button.closing-cta {min-height:56px;margin-top:10px;padding:18px 36px;border:0;background:var(--tone);color:#03110a;font:700 13px/1 Inter,sans-serif;letter-spacing:.2em;box-shadow:0 14px 50px color-mix(in srgb,var(--tone) 35%,transparent)}
+.site-foot button.closing-cta:hover {background:color-mix(in srgb,var(--tone) 70%,#fff);color:#03110a}
+
+@media (max-width:899px) {
+  .hero .builder {justify-content:center}
+  .record-card {left:50%;translate:-50% 0}
+  .roster-body {grid-template-columns:1fr;gap:28px}
+  .roster-list {position:relative;display:flex;overflow-x:auto;border:0;gap:6px;scrollbar-width:none;margin:0 calc(-1 * var(--space));padding:0 var(--space)}
+  .roster-list li {flex:none}
+  .roster-list button {min-height:48px;padding:10px 14px;border:1px solid #ffffff24;font-size:24px;gap:10px}
+  .roster-list button[aria-selected=true] {padding-left:14px;border-color:var(--green)}
+  .roster-list button::before {display:none}
+  .roster-detail {min-height:0;padding-right:0}
+  .roster-glyph {position:relative;top:0;display:block;width:96px;margin-bottom:12px}
+  .records-side {position:static}
+  .records-plate {display:none}
+}
+@media (max-width:540px) {
+  .hero .stage-tools {gap:4px}
+  .hero .stage-tools select {max-width:124px;padding:8px 6px;font-size:12px}
+  .hero .stage-tools button {min-width:38px;padding:6px 8px}
+  .site-nav .site-links .eq {display:none}
+  .site-nav .site-links .sound-text {margin:0}
+  #buildBtn {width:100%}
+  .hero .builder {flex-direction:column;gap:0}
+}

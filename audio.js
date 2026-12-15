@@ -12,7 +12,6 @@ const MUTE_KEY = "green-lantern-loader:muted";
 const AUDIO_DIR = "assets/audio/";
 
 const SAMPLES = [
-  "vo_oath_1", "vo_oath_2", "vo_oath_3", "vo_oath_4",
   "vo_ring_low", "vo_ring_full", "vo_welcome",
   "sfx_pickup", "sfx_knock_1", "sfx_knock_2", "sfx_knock_3", "sfx_drop",
   "sfx_power_on", "sfx_swish", "sfx_lock", "sfx_release", "sfx_oath_hit",
@@ -418,14 +417,16 @@ export function createAudio() {
   }
 
   // Play a voice clip. Returns its duration in seconds, or 0 if there is none.
-  function voiceClip(name, onEnded) {
+  // `keepMusic` leaves the soundtrack at full level under the clip (the
+  // ring's short lines in the loader); oaths duck it.
+  function voiceClip(name, onEnded, { keepMusic = false } = {}) {
     if (!ready || !has(name)) return 0;
 
     const src = play(name, { volume: 1 });
     voiceStartedAt = ctx.currentTime;
-    duck(true);
+    if (!keepMusic) duck(true);
     src.onended = () => {
-      duck(false);
+      if (!keepMusic) duck(false);
       onEnded?.();
     };
 

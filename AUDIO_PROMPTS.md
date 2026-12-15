@@ -4,45 +4,19 @@ Put the files in `assets/audio/` with exactly these names (`.wav` or `.mp3`), th
 
 The packer trims silence from WAV files automatically, so exports from Google AI Studio can go in as they are.
 
-## Voice-over with Google AI Studio (free: Create new dialog)
+## The ring's voice (recorded)
 
-Open **aistudio.google.com → Playground → Generate speech** with **Gemini 3.8 Flash TTS**, then **Create new dialog**. Voice design needs a paid plan, but the 2,000+ built-in voices are free.
+The ring speaks three lines in the loader. They were generated in **Google AI Studio → Generate speech → Create new dialog** with **Gemini 3.8 Flash TTS**, voice **Kira** (cool and confident), one block per line, then trimmed and encoded to MP3:
 
-### 1. Pick the two voices (Speaker settings, right-hand panel)
+| File | Style (free text) | Line |
+|---|---|---|
+| `vo_ring_low` | Cool, precise AI status report from an alien power ring. Calm with a little concern underneath, short pause between the sentences. | Ring power at two percent... Recharge required. |
+| `vo_ring_full` | Cool, precise AI voice of an alien power ring. Clear and assured with a hint of quiet pride, a held beat after the first word. | Ring... fully charged. |
+| `vo_welcome` | Cool AI voice of an alien power ring, now warm, ceremonial and unhurried. A small pause before Earth's guardian. | Welcome, Green Lantern of Sector twenty-eight fourteen... Earth's guardian. |
 
-Click each speaker card, search the voice library, press play to audition, and pick:
+The raw exports live in `audio-src/voice/` (not in git). To replace a line, save a new `.wav` or `.mp3` with the same name in `assets/audio/` and run `python tools/pack_audio.py`; WAVs are trimmed automatically. A single dialog export saved as `assets/audio/vo_dialog.wav` is split into the three lines in the order above.
 
-| Speaker | Role | Try first | Alternatives |
-|---|---|---|---|
-| Speaker 1 | **Lantern** (the oath) | **Neno** (deep and velvety) | Arlo (confident and clear), Jett (warm, deep), Cruz (poised) |
-| Speaker 2 | **Ring** (the ring's AI) | **Kira** (cool and confident) | Hali (calm and comforting), Elio (calm), Olin (light and precise) |
-
-### 2. One speech block per line, in this order
-
-Use **+ Add speech block** for each line. Set the block's speaker, type the **Style** note into the Style box (it takes free text), and paste the line.
-
-| # | Speaker | Style (free text) | Line |
-|---|---|---|---|
-| 1 | Ring | Calm status report, a little concern underneath, short pause between the sentences | Ring power at two percent. Recharge required. |
-| 2 | Lantern | Slow and quiet, deep resolve, a breath after "day" | In brightest day... in blackest night, |
-| 3 | Lantern | Firmer, steady and certain, a vow | No evil shall escape my sight. |
-| 4 | Lantern | Lower and darker, almost a warning, draw out the last word | Let those who worship evil's might, |
-| 5 | Lantern | Build from quiet intensity to full power; hold a beat after "power"; land the last words strong, not shouted | Beware my power... Green Lantern's light! |
-| 6 | Ring | Clear and assured, a hint of quiet pride | Ring fully charged. |
-| 7 | Ring | Warm, ceremonial and unhurried; small pause before "Earth's guardian" | Welcome, Green Lantern of Sector twenty-eight fourteen. Earth's guardian. |
-
-The **Narration** style preset ("commanding, rich vocal modulation, dramatic pauses") is a good base for the oath lines if you prefer presets. Avoid expression tags such as `<laugh>`: they don't suit these lines.
-
-### 3. Export
-
-**Run**, listen, re-run any line you don't like, then download.
-
-- **One file for the whole dialog:** save it as `assets/audio/vo_dialog.wav`. The packer splits it into the seven lines at the pauses between speakers, so leave a clear gap between blocks.
-- **Or one file per line:** generate each block on its own and save it with its name: `vo_ring_low`, `vo_oath_1`, `vo_oath_2`, `vo_oath_3`, `vo_oath_4`, `vo_ring_full`, `vo_welcome` (`.wav`). A separate file always wins over the split dialog.
-
-Once `vo_oath_1` exists, your new oath lines replace the old full oath track.
-
-If a line is refused, use "Beware my power... the emerald light!" or "Welcome, Lantern of Sector twenty-eight fourteen. Earth's guardian." and update the matching text in `oath.js` / `script.js`.
+The Willpower oath itself is the full recording `oath_track.mp3`; the loader follows it word by word. The other eight oaths (`ring_*.mp3`) are described in the README.
 
 ## Sound effects (optional)
 

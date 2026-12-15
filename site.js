@@ -186,14 +186,17 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
 
   const tabs = [...spectrumSection.querySelectorAll('[role="tab"]')];
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  const ringName = i => tabs[i].textContent;
+  let current = 3;
   let playing = null;
+  const noteOf = button => button.parentElement.querySelector("small[role=status]");
   // The user may reach the gallery while a slow connection is still loading the oath.
   function refreshTracks() {
     for (const panel of panels) {
       const button = panel.querySelector(".oath-play");
       if (button.disabled && audio.hasOath(button.dataset.track)) {
         button.disabled = false;
-        button.nextElementSibling.textContent = "";
+        if (!playing || playing.button !== button) noteOf(button).textContent = "";
       }
     }
   }
@@ -203,21 +206,22 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
   /* Oath captions                       */
   /* ----------------------------------- */
 
-  // While an oath plays, its lines take over the ring portrait like a
-  // trailer title card, each word lighting as it is spoken. The status note
-  // under the button carries each whole line for screen readers.
+  // While an oath plays, its lines take over the ring artwork like a trailer
+  // title card, each word lighting as it is spoken. The status note carries
+  // each whole line for screen readers.
   const plain = word => word.toLowerCase().replace(/[^a-z']/g, "");
   let captionFrame = 0;
   let caption = null;
 
-  function buildCaptions(panel, track) {
+  function buildCaptions(host, track) {
     const data = CAPTIONS[track];
-    const portrait = panel.querySelector(".portrait");
-    if (!data || !portrait) return null;
-    let box = portrait.querySelector(".oath-captions");
+    if (!data || !host) return null;
+    let box = host.querySelector(`.oath-captions[data-track="${track}"]`);
     if (!box) {
+      host.querySelectorAll(".oath-captions").forEach(old => old.remove());
       box = document.createElement("div");
       box.className = "oath-captions";
+      box.dataset.track = track;
       box.setAttribute("aria-hidden", "true");
       data.lines.forEach((line, i) => {
         const p = document.createElement("p");
@@ -231,11 +235,10 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
         });
         box.appendChild(p);
       });
-      portrait.appendChild(box);
+      host.appendChild(box);
     }
     return {
       data,
-      panel,
       lines: [...box.children].map(p => [...p.querySelectorAll(".cap-word")]),
       els: [...box.children],
       current: -1,
@@ -260,7 +263,7 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
         });
         caption.current = index;
         caption.lit = -1;
-        if (index >= 0) note.textContent = data.lines[index].map(([word]) => word).join(" ");
+        if (index >= 0 && note) note.textContent = data.lines[index].map(([word]) => word).join(" ");
       }
       if (index >= 0) {
         const words = data.lines[index];
@@ -274,16 +277,8 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
         }
       }
       // Hold the last line a moment after the final word, then let it go.
-      if (t > data.end + 1.2) caption.els[caption.els.length - 1].classList.add("is-past");
+      if (t > data.end + 1.2) els[els.length - 1].classList.add("is-past");
     }
-    captionFrame = requestAnimationFrame(() => stepCaptions(note));
-  }
-
-  function startCaptions(panel, track, note) {
-    stopCaptions();
-    caption = buildCaptions(panel, track);
-    if (!caption) return;
-    panel.classList.add("is-reciting");
     captionFrame = requestAnimationFrame(() => stepCaptions(note));
   }
 
@@ -291,35 +286,121 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
     cancelAnimationFrame(captionFrame);
     captionFrame = 0;
     if (!caption) return;
-    caption.panel.classList.remove("is-reciting");
     caption.els.forEach(el => el.classList.remove("is-current", "is-past"));
     caption.lines.flat().forEach(span => span.classList.remove("is-on"));
     caption = null;
   }
 
-  function stopOath() {
+  /* ----------------------------------- */
+  /* Oath player (spectrum and quiz)     */
+  /* ----------------------------------- */
+
+  // One oath at a time, anywhere on the page. `host` receives the captions,
+  // `stage` gets .is-reciting while it plays, `button` toggles play/stop and
+  // `note` is the live status line.
+  function setButton(button, on) {
+    if (!button) return;
+    button.classList.toggle("playing", on);
+    button.firstElementChild.textContent = on ? "Stop oath" : button.dataset.idle || "Play oath";
+  }
+
+  function stopOath(finished = false) {
     if (!playing) return;
-    const { button, note } = playing;
+    const current = playing;
     playing = null;
     stopCaptions();
     audio.stopVoiceClip();
-    button.classList.remove("playing");
-    button.firstElementChild.textContent = "Play oath";
-    note.textContent = "";
+    current.stage?.classList.remove("is-reciting");
+    setButton(current.button, false);
+    if (current.note) current.note.textContent = "";
+    document.dispatchEvent(new CustomEvent("oath-state", { detail: false }));
+    if (finished) current.onDone?.();
   }
 
-  function selectRing(index) {
+  async function playOath({ track, label, host, stage, button, note, section, onDone }) {
     stopOath();
+    startAudio();
+    const current = { track, host, stage, button, note, section, onDone };
+    playing = current;
+    setButton(button, true);
+    if (note) note.textContent = "Loading recording…";
+    try {
+      await audio.prepareOath(track);
+      if (playing !== current) return;
+      const duration = audio.voiceClip(track, () => {
+        if (playing === current) stopOath(true);
+      });
+      if (!duration) throw new Error("Audio unavailable");
+      if (note) note.textContent = "Playing " + label + " oath";
+      caption = buildCaptions(host, track);
+      if (caption) {
+        stage?.classList.add("is-reciting");
+        captionFrame = requestAnimationFrame(() => stepCaptions(note));
+      }
+      document.dispatchEvent(new CustomEvent("oath-state", { detail: true }));
+    } catch {
+      if (playing !== current) return;
+      stopOath();
+      if (note) note.textContent = "Couldn’t play the oath. Try again.";
+    }
+  }
+
+  // After an oath ends on its own, the next ring is one tap away, so the
+  // nine oaths can be heard as a sequence.
+  const nextButton = document.createElement("button");
+  nextButton.type = "button";
+  nextButton.className = "oath-next";
+  nextButton.hidden = true;
+  nextButton.addEventListener("click", () => {
+    const next = (current + 1) % tabs.length;
+    selectRing(next, { direction: 1 });
+    tabs[next].focus({ preventScroll: true });
+    playPanel(next);
+  });
+
+  function offerNext(index) {
+    const next = (index + 1) % tabs.length;
+    nextButton.innerHTML = "<span>Next ring</span> <b>" + ringName(next) + "</b> <i aria-hidden=\"true\">→</i>";
+    nextButton.style.setProperty("--next", tabs[next].style.getPropertyValue("--light"));
+    panels[index].querySelector(".oath-play").after(nextButton);
+    nextButton.hidden = false;
+  }
+
+  function playPanel(index) {
+    const panel = panels[index];
+    const button = panel.querySelector(".oath-play");
+    if (button.disabled) return;
+    nextButton.hidden = true;
+    playOath({
+      track: button.dataset.track,
+      label: ringName(index),
+      host: panel.querySelector(".portrait"),
+      stage: panel,
+      button,
+      note: noteOf(button),
+      section: spectrumSection,
+      onDone: () => offerNext(index)
+    });
+  }
+
+  function selectRing(index, { direction = 0 } = {}) {
+    if (playing?.section === spectrumSection) stopOath();
+    nextButton.hidden = true;
+    const from = current;
+    current = index;
+    const dir = direction || Math.sign(index - from);
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(i === index));
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
+    panels[index].style.setProperty("--from", dir * 28 + "px");
     spectrumSection.style.setProperty("--hue", tabs[index].style.getPropertyValue("--light"));
+    spectrumSection.style.setProperty("--tab", index);
     document.dispatchEvent(new CustomEvent("ring-selected", { detail: index }));
     const button = panels[index].querySelector(".oath-play");
     button.disabled = !audio.hasOath(button.dataset.track);
-    button.nextElementSibling.textContent = button.disabled ? "Recording coming soon" : "";
+    noteOf(button).textContent = button.disabled ? "Loading…" : "";
   }
 
   tabs.forEach((tab, index) => {
@@ -336,41 +417,52 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
     });
 
     const button = panels[index].querySelector(".oath-play");
-    const note = button.nextElementSibling;
-    button.addEventListener("click", async () => {
-      if (playing) return stopOath();
-      startAudio();
-      const current = { button, note };
-      playing = current;
-      button.classList.add("playing");
-      button.firstElementChild.textContent = "Stop oath";
-      note.textContent = "Loading recording…";
-      try {
-        await audio.prepareOath(button.dataset.track);
-        if (playing !== current) return;
-        const duration = audio.voiceClip(button.dataset.track, () => {
-          if (playing === current) stopOath();
-        });
-        if (!duration) throw new Error("Audio unavailable");
-        note.textContent = "Playing " + tab.textContent + " oath";
-        startCaptions(panels[index], button.dataset.track, note);
-      } catch {
-        if (playing !== current) return;
-        stopOath();
-        note.textContent = "Couldn’t play the oath. Try again.";
-      }
+    button.addEventListener("click", () => {
+      if (playing?.button === button) return stopOath();
+      playPanel(index);
     });
   });
+
+  // Phones: swipe sideways across the ring to move through the spectrum.
+  let swipe = null;
+  const gallery = spectrumSection.querySelector(".archive-inner");
+  gallery.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1 || event.target.closest(".ring-tabs, button, summary")) return (swipe = null);
+    const t = event.touches[0];
+    swipe = { x: t.clientX, y: t.clientY, at: performance.now() };
+  }, { passive: true });
+  gallery.addEventListener("touchend", event => {
+    if (!swipe) return;
+    const t = event.changedTouches[0];
+    const dx = t.clientX - swipe.x;
+    const dy = t.clientY - swipe.y;
+    const quick = performance.now() - swipe.at < 700;
+    swipe = null;
+    if (!quick || Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    const step = dx < 0 ? 1 : -1;
+    const next = (current + step + tabs.length) % tabs.length;
+    selectRing(next, { direction: step });
+    spectrumSection.classList.add("swiped");
+  }, { passive: true });
+
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopOath();
   });
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stopOath();
-  }).observe(spectrumSection);
+  // Leaving the section that is reciting stops the oath.
+  const watch = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting && playing?.section === entry.target) stopOath();
+    }
+  });
+  watch.observe(spectrumSection);
+  const choose = document.getElementById("choose");
+  if (choose) watch.observe(choose);
 
   return {
-    stopOath,
+    stopOath: () => stopOath(),
+    playOath,
     selectRing,
+    ringName,
     open: openSite,
     close: closeSite,
     get isOpen() {

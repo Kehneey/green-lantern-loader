@@ -1,5 +1,7 @@
 import {makeViewer} from "./viewer.js";
 import {initAtlas} from "./worlds.js";
+import {initRoster} from "./roster.js";
+import {CAPTIONS} from "./oath-captions.js";
 
 const $ = id => document.getElementById(id);
 const questions = [
@@ -11,43 +13,71 @@ const questions = [
   ["You have one last charge. How do you use it?",["Give a dying world another spring.",7,4],["Make the danger clear enough that everyone retreats.",2,0],["Carry someone else’s pain for a while.",5,6]]
 ];
 
-function makeCard(r, label) {
-  const canvas = document.createElement("canvas");
-  canvas.width=1440; canvas.height=900;
+// A portrait ID card (1080 × 1350, the shape social feeds show whole):
+// the ring, its name, the bearer's callsign, Lantern ID, charge time and the
+// first line of that ring's oath.
+async function makeCard(r, label) {
+  await Promise.all([
+    document.fonts.load('400 120px "Bebas Neue"'),
+    document.fonts.load('600 30px Inter'),
+    document.fonts.load('400 30px Inter')
+  ]).catch(()=>{});
+  const W=1080,H=1350,canvas=document.createElement("canvas");
+  canvas.width=W;canvas.height=H;
   const g=canvas.getContext("2d");
-  const tone=g.createRadialGradient(1090,420,30,1090,420,950);
-  tone.addColorStop(0,r.color);tone.addColorStop(.57,"#0c1d21");tone.addColorStop(1,"#040907");
-  g.fillStyle=tone;g.fillRect(0,0,1440,900);
-  g.strokeStyle=r.color+"77";
-  for(let radius=280;radius<800;radius+=64){g.beginPath();g.arc(1080,420,radius,0,7);g.stroke()}
-  g.fillStyle="#030806aa";g.fillRect(0,0,1440,900);
-  g.fillStyle=r.color;g.fillRect(76,80,100,8);
-  function line(s,y,size,font,color="#f5fff9",w=690){
-    g.font=size+"px "+font;g.fillStyle=color;g.fillText(s.toUpperCase(),76,y,w);
-  }
-  line("Sector 2814   /   "+label,150,29,"Syncopate",r.color);
-  line($("callsign").textContent,363,137,"'Bebas Neue', Impact");
-  line(r.corp,445,38,"Syncopate");
-  line(r.name,578,94,"'Bebas Neue', Impact",r.color);
-  line($("lanternId").textContent,765,40,"monospace");
-  line("Unofficial fan edition",825,20,"Syncopate","#b7c9bd");
-  g.drawImage(r.panel.querySelector("img"),730,90,660,660);
+  g.fillStyle="#020605";g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(W/2,470,40,W/2,470,720);
+  glow.addColorStop(0,r.color+"66");glow.addColorStop(.45,r.color+"18");glow.addColorStop(1,"#02060500");
+  g.fillStyle=glow;g.fillRect(0,0,W,H);
+  g.strokeStyle=r.color+"40";g.lineWidth=2;
+  for(const [rad,dash] of [[350,[]],[392,[6,14]],[300,[]]]){g.setLineDash(dash);g.beginPath();g.arc(W/2,470,rad,0,Math.PI*2);g.stroke()}
+  g.setLineDash([]);
+  g.drawImage(r.panel.querySelector("img"),W/2-300,170,600,600);
+  const text=(s,x,y,font,color,align="left",spacing=0)=>{
+    g.font=font;g.fillStyle=color;g.textAlign=align;
+    if("letterSpacing" in g)g.letterSpacing=spacing+"px";
+    g.fillText(s,x,y);
+    if("letterSpacing" in g)g.letterSpacing="0px";
+  };
+  text("SECTOR 2814",72,96,"600 24px Inter","#cfe9dc","left",7);
+  text(label.toUpperCase(),W-72,96,"600 24px Inter",r.color,"right",7);
+  g.fillStyle=r.color;g.fillRect(72,118,72,5);
+  text(r.corp.toUpperCase(),W/2,860,"600 26px Inter","#cfe9dc","center",9);
+  g.shadowColor=r.color;g.shadowBlur=40;
+  text(r.name.toUpperCase(),W/2,1000,"400 168px 'Bebas Neue', Impact, sans-serif",r.color,"center",4);
+  g.shadowBlur=0;
+  if(r.line) text("“"+r.line+"”",W/2,1062,"400 30px Inter","#e6f3ec","center");
+  g.fillStyle="#ffffff22";g.fillRect(72,1110,W-144,1);
+  const rows=[["Callsign",$("callsign").textContent],["Lantern ID",$("lanternId").textContent],["Charge",$("chargeTime").textContent]];
+  rows.forEach(([k,v],i)=>{
+    const x=72+i*(W-144)/3;
+    text(k.toUpperCase(),x,1162,"600 20px Inter","#8fb3a2","left",4);
+    text(v||"—",x,1206,"400 44px 'Bebas Neue', Impact, sans-serif","#f5fff9","left",1.5);
+  });
+  text("KEHNEEY.GITHUB.IO/GREEN-LANTERN-LOADER",W/2,1290,"600 18px Inter","#6f9483","center",5);
   return canvas;
 }
 
+function firstLine(ring){
+  const data=CAPTIONS[ring.track];
+  if(!data) return "";
+  return data.lines[0].map(([w])=>w).join(" ").replace(/[,;.—-]+$/,"");
+}
+
 function selection(rings,site,audio) {
-  const title=$("questionTitle"), box=$("answers"), art=$("chosenRing");
+  const title=$("questionTitle"), box=$("answers"), art=$("chosenRing"), stage=$("choose");
+  const artBox=art.parentElement, siteEl=$("site");
   let step=0, history=[], choice=3;
   async function save(i,label,share=false){
     const ring=rings[i],img=ring.panel.querySelector("img");
     img.loading="eager";
     try {
       await img.decode();
-      const canvas=makeCard(ring,label);
+      const canvas=await makeCard({...ring,line:firstLine(ring)},label);
       const blob=await new Promise(done=>canvas.toBlob(done,"image/png"));
       const file=new File([blob],"Sector-2814-"+ring.name+".png",{type:"image/png"});
       if(share && navigator.canShare?.({files:[file]})){
-        await navigator.share({files:[file],title:ring.corp});return;
+        await navigator.share({files:[file],title:ring.corp,text:"The "+ring.name+" ring chose me. Sector 2814."});return;
       }
       const link=document.createElement("a");
       link.href=URL.createObjectURL(blob); link.download=file.name;link.click();
@@ -55,40 +85,39 @@ function selection(rings,site,audio) {
     }catch(e){if(e.name!=="AbortError") alert("Could not save the card. Please retry.");}
   }
   $("card").onclick=()=>save(3,"Corps ID");
-  function button(label,action){
-    const b=document.createElement("button");b.textContent=label;
-    b.onclick=()=>{audio.ui();action()};box.append(b);
+  function button(label,action,cls){
+    const b=document.createElement("button");b.type="button";
+    b.innerHTML="<span>"+label+"</span>";
+    if(cls)b.className=cls;
+    b.onclick=()=>{audio.ui();action(b)};box.append(b);return b;
+  }
+  function tint(color){
+    stage.style.setProperty("--tone",color);
+    if(color) siteEl.style.setProperty("--tone",color); else siteEl.style.removeProperty("--tone");
+    siteEl.classList.toggle("is-chosen",!!color);
   }
   function show(focus=true){
+    site.stopOath();
     box.replaceChildren();
-    $("choose").style.setProperty("--tone","#42ff91");
+    tint("");
+    stage.style.setProperty("--tone","#42ff91");
     art.src=rings[3].panel.querySelector("img").src;
     if(!step){
       title.textContent="Which ring will choose you?";
       box.innerHTML="<p>Six decisions. Nine possible rings. Follow your first instinct.</p>";
-      button("Find my ring",()=>{step=1;history=[];show()});
+      button("Find my ring",()=>{step=1;history=[];show()},"lead");
     }else if(step<=questions.length){
       const [prompt,...options]=questions[step-1];
       title.textContent=prompt;
       box.innerHTML='<p class="eyebrow">Decision '+step+' / '+questions.length+'</p>';
       for(const [text,i,j] of options)button(text,()=>{history.push([i,j]);step++;show()});
-      button("Back",()=>{step--;history.pop();show()});
+      button("Back",()=>{step--;history.pop();show()},"quiet");
     }else{
       const scores=rings.map(()=>0);
       history.forEach(([i,j])=>{scores[i]+=3;scores[j]++});
       const high=Math.max(...scores);
       choice=history.flat().reverse().find(i=>scores[i]===high);
-      const r=rings[choice];
-      title.textContent=r.name+" chose you.";
-      $("choose").style.setProperty("--tone",r.color);
-      art.src=r.panel.querySelector("img").src;
-      art.animate?.(matchMedia("(prefers-reduced-motion: reduce)").matches ? [] :
-        [{transform:"scale(.28) rotate(-24deg)",opacity:0},{transform:"none",opacity:1}],{duration:750,easing:"ease-out"});
-      box.innerHTML="<p>"+r.corp+" · "+r.panel.querySelector(".lore").textContent+"</p>";
-      button("Explore my ring",()=>{site.selectRing(choice);$("spectrum").scrollIntoView();$("tab-"+r.name.toLowerCase()).focus({preventScroll:true})});
-      button("Save result",()=>save(choice,"Ring selection"));
-      if(navigator.canShare?.({files:[new File(["test"],"test.png",{type:"image/png"})]}))button("Share result",()=>save(choice,"Ring selection",true));
-      button("Try again",()=>{step=0;show()});
+      reveal(choice);
     }
     if(focus){
       title.focus({preventScroll:true});
@@ -96,8 +125,41 @@ function selection(rings,site,audio) {
         title.scrollIntoView({block:"start"});
     }
   }
+  // The reveal is a moment: the page takes the ring's colour, the spectrum
+  // turns to it, and its oath plays over the ring with captions.
+  function reveal(i){
+    const r=rings[i];
+    title.textContent=r.name+" chose you.";
+    tint(r.color);
+    site.selectRing(i);
+    art.src=r.panel.querySelector("img").src;
+    art.animate?.(matchMedia("(prefers-reduced-motion: reduce)").matches ? [] :
+      [{transform:"scale(.28) rotate(-24deg)",opacity:0},{transform:"none",opacity:1}],{duration:750,easing:"ease-out"});
+    box.innerHTML='<p class="eyebrow">'+r.corp+'</p><p>'+r.panel.querySelector(".lore").textContent+'</p>';
+    const note=document.createElement("small");note.setAttribute("role","status");note.className="choice-note";
+    const play=()=>site.playOath({track:r.track,label:r.name,host:artBox,stage,button:hear,note,section:stage});
+    const hear=button("Hear its oath",()=>hear.classList.contains("playing")?site.stopOath():play(),"lead oath-play");
+    hear.dataset.idle="Hear its oath";
+    box.append(note);
+    const row=document.createElement("div");row.className="choice-actions";box.append(row);
+    const add=(label,fn)=>{const b=button(label,fn,"quiet");row.append(b)};
+    add("Explore my ring",()=>{site.stopOath();site.selectRing(i);$("spectrum").scrollIntoView();$("tab-"+r.name.toLowerCase()).focus({preventScroll:true})});
+    add("Save ID card",()=>save(i,"Ring selection"));
+    if(navigator.canShare?.({files:[new File(["test"],"test.png",{type:"image/png"})]}))add("Share",()=>save(i,"Ring selection",true));
+    add("Try again",()=>{step=0;show()});
+    if(audio.isUnlocked() && !audio.isMuted()) play();
+  }
   show(false);
   document.addEventListener("corps-reset",()=>{step=0;history=[];show(false)});
+}
+
+function record(){
+  const toggle=$("recordToggle"),card=$("recordCard");
+  const set=open=>{toggle.setAttribute("aria-expanded",String(open));card.hidden=!open};
+  toggle.onclick=()=>set(card.hidden);
+  document.addEventListener("click",e=>{if(!card.hidden&&!e.target.closest(".record"))set(false)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden){set(false);toggle.focus()}});
+  document.addEventListener("corps-reset",()=>set(false));
 }
 
 function playground({constructs,project}) {
@@ -111,7 +173,7 @@ function playground({constructs,project}) {
   $("buildBtn").onclick=()=>build((current+1)%constructs.names.length);
   document.addEventListener("corps-reset",()=>{current=0;select.value="0"});
   stage.onpointerdown=e=>{
-    if(e.target.closest("button"))return;
+    if(e.target.closest("button,select"))return;
     stage.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,0];
   };
   stage.onpointermove=e=>{
@@ -157,15 +219,17 @@ function playground({constructs,project}) {
 export function initCorps(options){
   const rings=[...document.querySelectorAll(".ring-tabs button")].map(tab=>{
     const panel=$(tab.getAttribute("aria-controls"));
-    return {panel,name:tab.textContent,color:tab.style.getPropertyValue("--light"),corp:panel.querySelector(".corps").textContent};
+    return {panel,name:tab.textContent,color:tab.style.getPropertyValue("--light"),corp:panel.querySelector(".corps").textContent,track:panel.querySelector(".oath-play").dataset.track};
   });
   const toggle=$("menuToggle");
   const close=()=>toggle.setAttribute("aria-expanded","false");
   toggle.onclick=()=>toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
   document.addEventListener("click",e=>{if(!toggle.contains(e.target))close()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true"){close();toggle.focus()}});
+  record();
   playground(options);
   selection(rings,options.site,options.audio);
   makeViewer(options,rings);
-  initAtlas(options);
+  initAtlas({...options,rings});
+  initRoster(options);
 }
