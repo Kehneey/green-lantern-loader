@@ -59,6 +59,8 @@ then open http://127.0.0.1:8123. It is a plain static server that tells the brow
 
 **Adding audio.** Drop files into `assets/audio/` and run `python tools/pack_audio.py` (the GitHub Pages workflow also runs it on every deploy). It trims silence from WAV files, splits a single `vo_dialog.wav` export into the seven voice lines, wraps each file as JSON in `assets/audio/packed/` and lists them in `assets/audio/manifest.json`. The page loads those, so download managers such as IDM never intercept the audio. See `AUDIO_PROMPTS.md` for making the voices free in Google AI Studio.
 
+**The spectrum oaths.** Each ring's "Play oath" track is a Gemini TTS voice mixed over a Gemini instrumental score. `node tools/mix_oath.mjs <voice.wav> <score.mp3> <out.wav>` does the mix (in headless Chrome, so no ffmpeg is needed), and `python tools/oath_timing.py` times every word for the on-screen captions and writes `oath-captions.js`. The raw voices and scores live locally in `audio-src/` (not in git).
+
 **The oath recording.** Put a full spoken oath at `assets/audio/oath_track.mp3`. Holding the ring on the lantern plays it, letting go pauses it, and the charge and the words on screen follow the recording. Word timing is set in `TRACK_CUES` at the top of `oath.js` (measured for the current take).
 
 Without the track, the oath lines use `vo_oath_1`…`vo_oath_4` (or the browser's speech as a last resort). The ring's own lines (`vo_ring_low`, `vo_ring_full`, `vo_welcome`) play only from recordings; there is no robotic fallback. See `AUDIO_PROMPTS.md` for all file names and prompts. Missing sound effects use built-in synthesised stand-ins.

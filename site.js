@@ -5,6 +5,8 @@
 // solid, then the outline fades. The hero builds as soon as the page opens;
 // the spectrum builds the first time it scrolls into view.
 
+import { CAPTIONS } from "./oath-captions.js";
+
 const TRACE = 520;   // ms to trace one outline
 const STEP = 230;    // ms between parts starting
 
@@ -197,10 +199,109 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
   }
   window.addEventListener("ring-audio-ready", refreshTracks);
 
+  /* ----------------------------------- */
+  /* Oath captions                       */
+  /* ----------------------------------- */
+
+  // While an oath plays, its lines take over the ring portrait like a
+  // trailer title card, each word lighting as it is spoken. The status note
+  // under the button carries each whole line for screen readers.
+  const plain = word => word.toLowerCase().replace(/[^a-z']/g, "");
+  let captionFrame = 0;
+  let caption = null;
+
+  function buildCaptions(panel, track) {
+    const data = CAPTIONS[track];
+    const portrait = panel.querySelector(".portrait");
+    if (!data || !portrait) return null;
+    let box = portrait.querySelector(".oath-captions");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "oath-captions";
+      box.setAttribute("aria-hidden", "true");
+      data.lines.forEach((line, i) => {
+        const p = document.createElement("p");
+        p.className = "cap-line" + (i === data.lines.length - 1 ? " is-final" : "");
+        line.forEach(([word], w) => {
+          const span = document.createElement("span");
+          span.className = "cap-word" + (data.key.includes(plain(word)) ? " is-key" : "");
+          span.textContent = word;
+          p.appendChild(span);
+          if (w < line.length - 1) p.appendChild(document.createTextNode(" "));
+        });
+        box.appendChild(p);
+      });
+      portrait.appendChild(box);
+    }
+    return {
+      data,
+      panel,
+      lines: [...box.children].map(p => [...p.querySelectorAll(".cap-word")]),
+      els: [...box.children],
+      current: -1,
+      lit: -1
+    };
+  }
+
+  function stepCaptions(note) {
+    captionFrame = 0;
+    if (!caption) return;
+    const t = audio.clipTime();
+    if (t >= 0) {
+      const { data, lines, els } = caption;
+      let index = -1;
+      data.lines.forEach((line, i) => {
+        if (t >= line[0][1] - 0.15) index = i;
+      });
+      if (index !== caption.current) {
+        els.forEach((el, i) => {
+          el.classList.toggle("is-current", i === index);
+          el.classList.toggle("is-past", i < index);
+        });
+        caption.current = index;
+        caption.lit = -1;
+        if (index >= 0) note.textContent = data.lines[index].map(([word]) => word).join(" ");
+      }
+      if (index >= 0) {
+        const words = data.lines[index];
+        let lit = -1;
+        words.forEach(([, at], w) => {
+          if (t >= at - 0.04) lit = w;
+        });
+        if (lit !== caption.lit) {
+          lines[index].forEach((span, w) => span.classList.toggle("is-on", w <= lit));
+          caption.lit = lit;
+        }
+      }
+      // Hold the last line a moment after the final word, then let it go.
+      if (t > data.end + 1.2) caption.els[caption.els.length - 1].classList.add("is-past");
+    }
+    captionFrame = requestAnimationFrame(() => stepCaptions(note));
+  }
+
+  function startCaptions(panel, track, note) {
+    stopCaptions();
+    caption = buildCaptions(panel, track);
+    if (!caption) return;
+    panel.classList.add("is-reciting");
+    captionFrame = requestAnimationFrame(() => stepCaptions(note));
+  }
+
+  function stopCaptions() {
+    cancelAnimationFrame(captionFrame);
+    captionFrame = 0;
+    if (!caption) return;
+    caption.panel.classList.remove("is-reciting");
+    caption.els.forEach(el => el.classList.remove("is-current", "is-past"));
+    caption.lines.flat().forEach(span => span.classList.remove("is-on"));
+    caption = null;
+  }
+
   function stopOath() {
     if (!playing) return;
     const { button, note } = playing;
     playing = null;
+    stopCaptions();
     audio.stopVoiceClip();
     button.classList.remove("playing");
     button.firstElementChild.textContent = "Play oath";
@@ -252,6 +353,7 @@ export function createSite({ loaderEl, audio, startAudio, reducedMotion, onReado
         });
         if (!duration) throw new Error("Audio unavailable");
         note.textContent = "Playing " + tab.textContent + " oath";
+        startCaptions(panels[index], button.dataset.track, note);
       } catch {
         if (playing !== current) return;
         stopOath();
