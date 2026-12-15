@@ -36,7 +36,7 @@ const flash = $("flash");
 const heroEl = $("top");
 const heroStage = $("heroStage");
 const siteSound = $("siteSound");
-const siteRecharge = $("siteRecharge");
+const siteSoundText = $("siteSoundText");
 const restart = $("restart");
 const introEl = $("intro");
 const introLabel = $("introLabel");
@@ -173,6 +173,7 @@ let finishTime = 0;
 let flashFired = false;
 let revealShown = false;
 let sceneVisible = true; // false once the landing page has scrolled the lantern away
+let lanternGone = false;  // the landing page is built: only the constructs still draw
 let finaleLineDone = false;
 let welcomeSpoken = false;
 let lastPowerReport = -10;
@@ -1415,10 +1416,9 @@ function updateCharge(dt) {
   const charging = isCharging();
 
   // With the oath recording loaded, holding the ring plays it and letting go
-  // pauses it; the charge and the words follow the recording.
-  // Your own line-by-line recordings (vo_oath_1..4) take over from the full
-  // track as soon as they exist.
-  const useTrack = audio.hasTrack() && !audio.hasClip("vo_oath_1");
+  // pauses it; the charge and the words follow the recording. Without it the
+  // lines are spoken one by one by the browser's voice.
+  const useTrack = audio.hasTrack();
 
   if (useTrack && stage === Stage.DOCKED) {
     if (charging) audio.trackPlay();
@@ -2149,6 +2149,12 @@ function startWelcome() {
 // Called once the ring has finished building the landing page.
 function onSiteBuilt() {
   constructReadout.textContent = "Ring charged · Ready to project";
+  // The lantern has done its job. It fades out and the 3D scene stops
+  // drawing; the construct stage carries the hero from here.
+  loaderEl.classList.add("lantern-gone");
+  window.setTimeout(() => {
+    if (site.isOpen) lanternGone = true;
+  }, 1400);
   if (window.scrollY < 40) buildBtn.focus({ preventScroll: true });
 
   // Show what the ring can do: build the first construct unprompted.
@@ -2226,9 +2232,17 @@ const site = createSite({
 
 let projectionStart = 0;
 const powerLevel = $("powerLevel");
+function updateProjection() {
+  if (stage !== Stage.WELCOME || !projectionStart) return;
+  const fraction = Math.min(1, (performance.now() - projectionStart) / 4100);
+  powerLevel.textContent = Math.round(100 - 12 * Math.sin(Math.PI * fraction)) + "%";
+  if (fraction === 1) projectionStart = 0;
+}
 function project(index, strokes) {
   window.clearTimeout(firstConstructTimer);
   constructs.spawnCenter(constructsEl, constructArea(), index, strokes);
+  heroEl.classList.add("has-construct");
+  buildBtn.textContent = "Next construct";
   // The projection uses a short, simulated reserve, separate from the oath.
   projectionStart = performance.now();
   haptic(12);
@@ -2268,6 +2282,11 @@ function resetExperience() {
 
   site.close();
   audio.setBed(true, 1.5);
+  lanternGone = false;
+  loaderEl.classList.remove("lantern-gone");
+  heroEl.classList.remove("has-construct");
+  buildBtn.textContent = "Build a construct";
+  lastTime = performance.now();
   document.dispatchEvent(new Event("corps-reset"));
   flash.classList.remove("fire");
   shockwave.visible = false;
@@ -2285,12 +2304,10 @@ function resetExperience() {
   setStage(Stage.SEEK);
 }
 
-[restart, siteRecharge].forEach(button =>
-  button.addEventListener("click", () => {
-    unlockMedia();
-    resetExperience();
-  })
-);
+restart.addEventListener("click", () => {
+  unlockMedia();
+  resetExperience();
+});
 
 /* ===================================== */
 /* SOUND TOGGLE                          */
@@ -2300,8 +2317,7 @@ function syncSoundLabel() {
   const on = audio.isUnlocked() && !audio.isMuted();
   soundLabel.textContent = on ? "Sound on" : "Sound off";
   soundToggle.setAttribute("aria-pressed", String(on));
-  siteSound.setAttribute("aria-pressed", String(on));
-  siteSound.setAttribute("aria-label", on ? "Sound on" : "Sound off");
+  siteSoundText.textContent = on ? "Sound on" : "Sound off";
 }
 
 function toggleSound() {
@@ -2447,6 +2463,12 @@ function animate(now) {
 
   if (!ready || !sceneVisible) return;
 
+  if (lanternGone) {
+    constructs.update(dt);
+    updateProjection();
+    return;
+  }
+
   updateQuality(dt);
 
   // At the ending the lantern rises to glow behind the title, leaving the
@@ -2469,11 +2491,7 @@ function animate(now) {
   updatePrompt();
   updateShake(dt);
   constructs.update(dt);
-  if (stage === Stage.WELCOME && projectionStart) {
-    const fraction = Math.min(1, (performance.now()-projectionStart)/4100);
-    powerLevel.textContent = Math.round(100-12*Math.sin(Math.PI*fraction))+"%";
-    if (fraction===1) projectionStart=0;
-  }
+  updateProjection();
 
   audio.update({
     attraction: attractionLevel,

@@ -6,7 +6,7 @@
   --ink: #e9f5ee;
   --dim: rgba(205,235,215,.5);
   /* DC-style film type: a wide, heavy title face and a tall condensed one. */
-  --title: "Syncopate", "Michroma", "Arial Black", sans-serif;
+  --title: "Inter", system-ui, sans-serif; /* labels and subtext; headings use --drama */
   --drama: "Bebas Neue", "Oswald", "Impact", sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -452,10 +452,10 @@ button { font: inherit; color: inherit; }
 }
 
 .cue.is-title .cue-main {
-  font-family: var(--title);
-  font-size: clamp(20px, min(3.6vw, 6vh), 54px);
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-family: var(--drama);
+  font-size: clamp(32px, min(5.6vw, 9vh), 84px);
+  font-weight: 400;
+  letter-spacing: .08em;
   text-shadow: 0 0 30px rgba(56,255,127,.5);
 }
 
@@ -491,11 +491,11 @@ button { font: inherit; color: inherit; }
 
 .chapter-card-name {
   color: #f4fbf6;
-  font-family: var(--title);
-  font-size: clamp(16px, min(2.6vw, 4.4vh), 34px);
-  font-weight: 700;
-  letter-spacing: .32em;
-  padding-left: .32em;
+  font-family: var(--drama);
+  font-size: clamp(28px, min(4.2vw, 7vh), 58px);
+  font-weight: 400;
+  letter-spacing: .14em;
+  padding-left: .14em;
   text-transform: uppercase;
   text-shadow: 0 0 24px rgba(56,255,127,.35);
 }
@@ -603,12 +603,12 @@ button { font: inherit; color: inherit; }
 .intro-name {
   margin: 10px 0 2px;
   color: #f4fbf6;
-  font-family: var(--title);
-  font-size: clamp(30px, 6.2vw, 92px);
-  font-weight: 700;
+  font-family: var(--drama);
+  font-size: clamp(40px, 7.4vw, 112px);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: .14em;
-  padding-left: .14em;
+  letter-spacing: .1em;
+  padding-left: .1em;
   text-transform: uppercase;
   background: linear-gradient(180deg, #ffffff 20%, #9fd9b4 100%);
   -webkit-background-clip: text;
@@ -909,4 +909,8 @@ button { font: inherit; color: inherit; }
   0% { opacity: 0; }
   35% { opacity: .35; }
   100% { opacity: 0; }
+}
+
+@media (max-width: 480px) {
+  .intro-kicker { letter-spacing: .28em; white-space: nowrap; font-size: 9px; }
 }

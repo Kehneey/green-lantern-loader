@@ -10,9 +10,9 @@ packed copies, so:
 WAV files (what Google AI Studio exports) are also cleaned up on the way:
 
 - silence is trimmed from the start and end, so on-screen words line up, and
-- vo_dialog.wav, a single "Create new dialog" export of every line in script
-  order, is split into the separate lines (vo_ring_low, vo_oath_1..4,
-  vo_ring_full, vo_welcome). A separately exported file of the same name wins.
+- vo_dialog.wav, a single "Create new dialog" export of the ring's lines in
+  script order, is split into the separate lines (vo_ring_low, vo_ring_full,
+  vo_welcome). A separately exported file of the same name wins.
 
 Run it after adding or replacing audio files:
 
@@ -43,10 +43,6 @@ TYPES = {
 DIALOG = "vo_dialog"
 DIALOG_ORDER = [
     "vo_ring_low",
-    "vo_oath_1",
-    "vo_oath_2",
-    "vo_oath_3",
-    "vo_oath_4",
     "vo_ring_full",
     "vo_welcome",
 ]

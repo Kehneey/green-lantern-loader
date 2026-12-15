@@ -5,10 +5,10 @@
 // to finish. Words resolve onto the screen as they are said.
 
 const LINES = [
-  { text: "In brightest day, in blackest night,", clip: "vo_oath_1", key: ["brightest", "blackest", "night"] },
-  { text: "No evil shall escape my sight.", clip: "vo_oath_2", key: ["evil", "sight"] },
-  { text: "Let those who worship evil's might,", clip: "vo_oath_3", key: ["evil's", "might"] },
-  { text: "Beware my power... Green Lantern's light!", clip: "vo_oath_4", key: ["power", "green", "lantern's", "light"] }
+  { text: "In brightest day, in blackest night,", key: ["brightest", "blackest", "night"] },
+  { text: "No evil shall escape my sight.", key: ["evil", "sight"] },
+  { text: "Let those who worship evil's might,", key: ["evil's", "might"] },
+  { text: "Beware my power... Green Lantern's light!", key: ["power", "green", "lantern's", "light"] }
 ];
 
 // Where each line falls in assets/audio/oath_track.mp3, in seconds, measured
@@ -82,7 +82,6 @@ export function createOath({ container, voice, audio, onKeyWord = () => {} }) {
     reader.textContent = LINES.slice(0, index + 1).map(line => line.text).join(" ");
 
     voice.say(LINES[index].text, {
-      clip: LINES[index].clip,
       rate: final ? 0.84 : 0.88,
       pitch: final ? 0.8 : 0.84,
       onWord: word => showWord(index, word),

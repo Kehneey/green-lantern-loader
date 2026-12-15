@@ -28,7 +28,7 @@ export function makeViewer({audio, reduced, low}, rings) {
   const light = new THREE.DirectionalLight(0xffffff, 1.35);
   light.position.set(6,8,9);
   scene.add(light, new THREE.HemisphereLight(0xeaffff,0x405472,.65));
-  let renderer, model, battery, index=3, visible=false, pending, frame=0;
+  let renderer, model, battery, index=3, visible=false, pending, frame=0, reciting=false;
   let yaw=0, pitch=.84, drag, start=0, last=0, turn=0;
   const levels = rings.map(()=>0);
   let chargingRequest = 0;
@@ -41,7 +41,7 @@ export function makeViewer({audio, reduced, low}, rings) {
   const loaderReady = async () => {
     const asset = await loader.loadAsync("assets/rings.glb");
     renderer = new THREE.WebGLRenderer({alpha:true,antialias:!low});
-    renderer.setSize(low ? 480 : 800,low ? 480 : 800,false);
+    renderer.setSize(low ? 420 : 800,low ? 420 : 800,false);
     const env = new RoomEnvironment();
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(env,.04).texture;
@@ -50,6 +50,8 @@ export function makeViewer({audio, reduced, low}, rings) {
     const canvas=renderer.domElement;
     canvas.className="ring-live";
     canvas.onpointerdown=e=>{
+      // On touch screens a sideways swipe changes ring; the turn buttons rotate.
+      if(e.pointerType==="touch") return;
       canvas.setPointerCapture(e.pointerId);
       drag=[e.clientX,e.clientY];
     };
@@ -132,7 +134,8 @@ export function makeViewer({audio, reduced, low}, rings) {
       start=performance.now();audio.ui();request();
     } catch {if(requestId===chargingRequest){charge.textContent="Retry charge";charge.disabled=false}}
   };
-  function request(){if(visible && model && !frame)frame=requestAnimationFrame(draw)}
+  // While an oath recites, the ring sits dimmed behind the captions: no need to draw it.
+  function request(){if(visible && model && !reciting && !frame)frame=requestAnimationFrame(draw)}
   function draw(time){
     frame=0;
     if(!visible) return;
@@ -157,6 +160,7 @@ export function makeViewer({audio, reduced, low}, rings) {
     if(start||!reduced)request();
   }
   document.addEventListener("ring-selected",e=>select(e.detail));
+  document.addEventListener("oath-state",e=>{reciting=e.detail;request()});
   document.addEventListener("corps-reset",()=>{start=0;levels.fill(0)});
   new IntersectionObserver(([e])=>{
     visible=e.isIntersecting;

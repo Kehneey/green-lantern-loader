@@ -103,4 +103,8 @@ Run `python tools/pack_audio.py` before local testing. The Pages workflow runs i
 - Beyond Earth projects a rotating set of seven worlds onto a canvas. The positions are illustrative. Drag horizontally, select a world or use Overview to reset the view.
 - Open the archive entries to read short stories about the Corps. Recharge restarts the experience.
 
-The landing interactions are in `corps.js`, the ring simulator in `viewer.js`, the star chart and archives in `worlds.js`, and responsive styles in `corps.css`. The original Pages workflow still deploys only from main on push.
+The landing interactions are in `corps.js`, the ring simulator in `viewer.js`, the star chart and archives in `worlds.js`, the Lanterns of Earth roll call in `roster.js`, and responsive styles in `corps.css`. The original Pages workflow still deploys only from main on push.
+
+## Credits
+
+An unofficial fan tribute; Green Lantern and related names are trademarks of DC. See [CREDITS.md](CREDITS.md) for who and what made the voices, music and code.
