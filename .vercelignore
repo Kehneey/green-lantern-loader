@@ -1,0 +1,5 @@
+# Raw recordings and local tooling never ship.
+audio-src
+.claude
+.impeccable
+tools
