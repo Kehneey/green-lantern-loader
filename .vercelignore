@@ -3,3 +3,4 @@ audio-src
 .claude
 .impeccable
 tools
+.env*

@@ -1,3 +1,6 @@
 # Local audio sources (raw voices, Gemini scores, full-quality mixes); see tools/mix_oath.mjs
 audio-src/
 .vercel
+
+.vercel
+.env*

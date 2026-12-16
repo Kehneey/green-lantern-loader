@@ -105,7 +105,7 @@ async function makeCard(r, label) {
     text(k.toUpperCase(),x,1162,"600 20px Inter","#8fb3a2","left",4);
     text(v||"—",x,1206,"400 44px 'Bebas Neue', Impact, sans-serif","#f5fff9","left",1.5);
   });
-  text("KEHNEEY.GITHUB.IO/GREEN-LANTERN-LOADER",W/2,1290,"600 18px Inter","#6f9483","center",5);
+  text("GREEN-LANTERN-LOADER.VERCEL.APP",W/2,1290,"600 18px Inter","#6f9483","center",5);
   return canvas;
 }
 

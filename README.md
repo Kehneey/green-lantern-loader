@@ -2,6 +2,8 @@
 
 An interactive Three.js loader: wake the power ring, charge it on the lantern while the oath is spoken, and get sworn in. Works with a mouse, touch screens and the keyboard, on desktop and mobile.
 
+Live at **https://green-lantern-loader.vercel.app**. It is served as plain static files (see `vercel.json`); the packed audio in `assets/audio/packed/` is committed, so there is no build step.
+
 ## The experience
 
 It opens on a film title card (the Enter ring fills as the models load), then **Enter** (with or without sound) fades the picture up in 2.39:1 letterbox, with chapter markers and a ring-power timecode along the bottom.
