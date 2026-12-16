@@ -38,6 +38,10 @@ const BLUEPRINTS = [
       p(hoop(1.19,.065), [0,0,0]),
       p(hoop(1.06,.018), [0,0,.1]),
       ...Array.from({length: 6}, (_, i) => p(hoop(1.3,.028,.87), [0,0,-.06], [0,0,i*Math.PI/3])),
+      ...Array.from({length:12},(_,i)=>{
+        const a=i*Math.PI/6;
+        return p(box(.125,.032,.052),[1.12*Math.cos(a),1.12*Math.sin(a),.08],[0,0,a]);
+      }),
       p(hoop(.47,.122), [0,0,.27]),
       ...[-1,1].map(k => p(box(1.19,.205,.15), [0,k*.6,.24]))
     ]
@@ -56,6 +60,8 @@ const BLUEPRINTS = [
   {
     name: "Emerald wings",
     parts: () => [
+      ...[-1,1].flatMap(k=>Array.from({length:5},(_,j)=>
+        p(feather(.93-.076*j),[k*.26,.18-.113*j,.09-.022*j],[0,k<0?Math.PI:0,k*(.34-.22*j)]))),
       p(hoop(.28,.075),[0,0,.18]),
       ...[-1,1].map(k=>p(box(.76,.12,.14),[0,k*.35,.18])),
       ...Array.from({length:10}, (_,i) => {
@@ -67,12 +73,27 @@ const BLUEPRINTS = [
   {
     name: "Orbital beacon",
     parts: () => [
+      ...[-1,1].flatMap(k=>[.23,.4].map(y=>p(hoop(Math.sqrt(.57**2-y**2),.014),[0,k*y,0],[Math.PI/2,0,0]))),
       p(ball(.57,3),[0,0,0]),
       ...[0,1,2,3].map(i=>p(hoop(.62,.018),[0,0,0],[0,i*Math.PI/4,0])),
       ...[0,1,2].flatMap(i=>[
         p(hoop(.91+i*.17,.027),[0,0,0],[1.08,0,i*1.04]),
         p(ball(.095,2),new THREE.Vector3(.91+i*.17,0,0).applyEuler(new THREE.Euler(1.08,0,i*1.04)).toArray())
       ])
+    ]
+  },
+  {
+    name: "Aurora bridge",
+    parts: () => [
+      p(box(2.84,.09,.57),[0,-.45,0]),
+      ...[-1,1].flatMap(k=>[
+        p(hoop(1.34,.045,Math.PI),[0,-.44,k*.27],[0,0,0],[1,.76,1]),
+        ...Array.from({length:9},(_,j)=>{
+          const x=(j-4)*.28,h=Math.sqrt(1.34**2-x*x)*.76;
+          return p(cyl(.016,.016,h),[x,h/2-.44,k*.27]);
+        })
+      ]),
+      ...[-1,1].map(k=>p(cyl(.13,.23,.62,8),[k*1.12,-.81,0]))
     ]
   },
   {
@@ -238,7 +259,9 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
           float wave = pow(.5+.5*cos(6.*vP.y+2.*vP.x-time*3.),14.);
           float lines = .5+.5*sin(96.*vP.y-time*5.);
           vec3 glass = vec3(.008,.78,.23)*(.48+.52*sun+.16*lines);
-          vec3 color = glass + vec3(.42,1.,.59)*rim + vec3(.09,.36,.17)*wave;
+          float facet = pow(max(0.,dot(reflect(normalize(vec3(.48,-.73,-.44)),n),vec3(0.,0.,1.))),22.);
+          float ripple = pow(.5+.5*cos(26.*length(vP.xy)-time*4.),9.);
+          vec3 color = glass + vec3(.56,1.,.76)*facet + vec3(.02,.13,.05)*ripple + vec3(.42,1.,.59)*rim + vec3(.09,.36,.17)*wave;
           gl_FragColor = vec4(color,min(1.,power*(2.2+rim*2.+wave*.6)));
         }`
     });
@@ -404,6 +427,38 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       new THREE.MeshBasicMaterial({ color: EDGE, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     root.add(pulse);
+    // One draw call for a rising stream of light, with a softer edge on each spark.
+    let sparks;
+    if(!reducedMotion){
+      const g=new THREE.BufferGeometry(), n=lowPower?58:155;
+      const seeds=Float32Array.from({length:n*3},()=>Math.random());
+      g.setAttribute("position",new THREE.BufferAttribute(seeds,3));
+      sparks=new THREE.Points(g,new THREE.ShaderMaterial({
+        transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+        uniforms:{time:clock,strength:{value:1}},
+        vertexShader:`
+          uniform float time;
+          varying float brightness;
+          void main(){
+            float t=fract(position.y+time*(.28+.25*position.x));
+            float a=position.z*6.283+1.8*t;
+            float r=(.12+1.45*smoothstep(0.,.68,t))*(.55+.45*position.x);
+            vec3 p=vec3(r*cos(a),-1.58+t*3.04,r*sin(a));
+            brightness=sin(t*3.14159);
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+            gl_PointSize=2.+position.z*4.;
+          }`,
+        fragmentShader:`
+          uniform float strength;
+          varying float brightness;
+          void main(){
+            float f=max(0.,1.-length(gl_PointCoord-.5)*2.);
+            gl_FragColor=vec4(.37,1.,.64,strength*brightness*f*f);
+          }`
+      }));
+      sparks.frustumCulled=false;
+      root.add(sparks);
+    }
 
     const label = document.createElement("div");
     label.className = "construct-label";
@@ -426,7 +481,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
       frame,
       ghosts,
       parts,
-      pulse,
+      pulse, sparks,
       label,
       phase: "build",
       t: 0,
@@ -468,6 +523,7 @@ export function createConstructs({ container, audio, reducedMotion = false, lowP
     for (let i = live.length - 1; i >= 0; i--) {
       const c = live[i];
       c.t += dt;
+      if(c.sparks)c.sparks.material.uniforms.strength.value=c.phase==="build"?1.65:c.phase==="hold"?.68:Math.max(0,.68-c.t*2);
 
       if (!reducedMotion) c.age += dt;
       c.root.scale.setScalar(c.unit * view.zoom);
