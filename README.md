@@ -59,7 +59,7 @@ then open http://127.0.0.1:8123. It is a plain static server that tells the brow
 
 ## Sound and voice
 
-**Adding audio.** Drop files into `assets/audio/` and run `python tools/pack_audio.py` (the GitHub Pages workflow also runs it on every deploy). It trims silence from WAV files, splits a single `vo_dialog.wav` export into the seven voice lines, wraps each file as JSON in `assets/audio/packed/` and lists them in `assets/audio/manifest.json`. The page loads those, so download managers such as IDM never intercept the audio. See `AUDIO_PROMPTS.md` for making the voices free in Google AI Studio.
+**Adding audio.** Drop files into `assets/audio/` and run `python tools/pack_audio.py` and commit the result: Vercel serves the packed files exactly as they are in the repo. It trims silence from WAV files, splits a single `vo_dialog.wav` export into the three ring lines, wraps each file as JSON in `assets/audio/packed/` and lists them in `assets/audio/manifest.json`. The page loads those, so download managers such as IDM never intercept the audio. See `AUDIO_PROMPTS.md` for making the voices free in Google AI Studio.
 
 **The spectrum oaths.** Each ring's "Play oath" track is a Gemini TTS voice mixed over a Gemini instrumental score. `node tools/mix_oath.mjs <voice.wav> <score.mp3> <out.wav>` does the mix (in headless Chrome, so no ffmpeg is needed), and `python tools/oath_timing.py` times every word for the on-screen captions and writes `oath-captions.js`. The raw voices and scores live locally in `audio-src/` (not in git).
 
@@ -81,9 +81,9 @@ Timing constants are at the top of `script.js`: `CHARGE_SECONDS`, `START_CHARGE`
 
 Open the page with `?debug` to get `window.__lantern` in the console (stage, charge, ring state; you can set `__lantern.charge` to fast-forward).
 
-## GitHub Pages
+## Hosting
 
-The project is static and can be published with GitHub Pages from the repository root.
+The site is hosted on Vercel at https://lanterncorps.vercel.app as plain static files (`vercel.json`, no build step). The Vercel GitHub integration deploys every push to `main`; `.vercelignore` keeps `tools/`, `audio-src/` and local files out of the upload.
 
 ## Ring gallery
 
@@ -95,7 +95,7 @@ Willpower replays the existing `oath_track.mp3`. To enable more oaths, put recor
 - `ring_hope.mp3`, `ring_compassion.mp3`, `ring_love.mp3`
 - `ring_life.mp3`, `ring_death.mp3`
 
-Run `python tools/pack_audio.py` before local testing. The Pages workflow runs it on deployment. The gallery loads these extra recordings on demand. Tabs without a recording show “Recording coming soon”.
+Run `python tools/pack_audio.py` and commit `assets/audio/packed/` and `manifest.json`; Vercel serves them as committed. The gallery loads these extra recordings on demand. A tab shows “Loading…” until its recording is ready.
 
 ## Beyond the loader
 
@@ -105,7 +105,7 @@ Run `python tools/pack_audio.py` before local testing. The Pages workflow runs i
 - Beyond Earth projects a rotating set of seven worlds onto a canvas. The positions are illustrative. Drag horizontally, select a world or use Overview to reset the view.
 - Open the archive entries to read short stories about the Corps. Recharge restarts the experience.
 
-The landing interactions are in `corps.js`, the ring simulator in `viewer.js`, the star chart and archives in `worlds.js`, the Lanterns of Earth roll call in `roster.js`, and responsive styles in `corps.css`. The original Pages workflow still deploys only from main on push.
+The landing interactions are in `corps.js`, the ring simulator in `viewer.js`, the star chart and archives in `worlds.js`, the Lanterns of Earth roll call in `roster.js`, and responsive styles in `corps.css`.
 
 ## Credits
 
